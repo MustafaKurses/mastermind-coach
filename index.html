@@ -195,10 +195,7 @@
           <!-- Win / Contradiction Alert -->
           <div id="alert-box" class="hidden rounded-lg p-3 text-xs border"></div>
 
-          <!-- Past Turns History (Above the peg picker; climbs bottom-to-top: #1 at bottom -> newest on top!) -->
-          <div id="history-list" class="space-y-2"></div>
-
-          <!-- Active Turn Card (Below guesses — right where your thumb rests on mobile!) -->
+          <!-- Active Turn Card (Above past plays so plays sit right next to the 6x6 Deduction Sheet on mobile!) -->
           <div id="active-turn-card" class="rounded-xl border-2 border-[var(--primary)]/50 bg-[var(--background)] p-3 space-y-3">
             <div class="flex items-center justify-between">
               <span id="turn-label" class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">Turn 1 · Place 5 Pegs</span>
@@ -260,6 +257,9 @@
               </button>
             </div>
           </div>
+
+          <!-- Past Turns History (Right above the 6x6 Deduction Sheet on mobile; climbs bottom-to-top #1 -> newest!) -->
+          <div id="history-list" class="space-y-2"></div>
         </section>
       </div>
 
