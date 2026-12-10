@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#09090b" id="meta-theme-color" />
+  <title>Mastermind Research Library — Papers, Blogs, Videos &amp; Forums</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2318181b'/><circle cx='18' cy='22' r='8' fill='%23ec4899'/><circle cx='46' cy='22' r='8' fill='%23facc15'/><circle cx='18' cy='44' r='8' fill='%2322c55e'/><circle cx='46' cy='44' r='8' fill='%2314b8a6'/></svg>" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root, [data-theme="light"] {
+      --background: #f4f4f5;
+      --card: #ffffff;
+      --border: #d4d4d8;
+      --foreground: #18181b;
+      --muted-foreground: #52525b;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e4e4e7;
+      --link: #2563eb;
+    }
+    [data-theme="dark"] {
+      --background: #09090b;
+      --card: #18181b;
+      --border: #3f3f46;
+      --foreground: #f4f4f5;
+      --muted-foreground: #a1a1aa;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #27272a;
+      --link: #60a5fa;
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif; }
+    .pill-active { background: var(--primary); color: var(--primary-foreground); }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen m-0 p-3 sm:p-6">
+  <div class="max-w-5xl mx-auto space-y-5">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-lg font-bold tracking-tight">📚 How People &amp; Scientists Approached Mastermind</h1>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          Verified papers, interactive blogs, YouTube talks, and community discussions on classic, no-repeat (Bulls &amp; Cows), and 5-peg Mastermind.
+        </p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-theme" class="text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition">🌙 Dark</button>
+        <a href="index.html" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">← Back to Game</a>
+      </div>
+    </header>
+
+    <!-- Category Filter Pills -->
+    <nav class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-1 text-xs">
+      <button data-cat="all" class="cat-btn px-3 py-1.5 rounded-lg font-medium border border-[var(--border)] pill-active">All</button>
+      <button data-cat="start" class="cat-btn px-3 py-1.5 rounded-lg font-medium border border-[var(--border)] bg-[var(--card)]">⭐ Start Here</button>
+      <button data-cat="blogs" class="cat-btn px-3 py-1.5 rounded-lg font-medium border border-[var(--border)] bg-[var(--card)]">✍️ Blogs &amp; Sandboxes</button>
+      <button data-cat="videos" class="cat-btn px-3 py-1.5 rounded-lg font-medium border border-[var(--border)] bg-[var(--card)]">📺 Videos &amp; Talks</button>
+      <button data-cat="forums" class="cat-btn px-3 py-1.5 rounded-lg font-medium border border-[var(--border)] bg-[var(--card)]">💬 Forums &amp; Reddit</button>
+      <button data-cat="papers" class="cat-btn px-3 py-1.5 rounded-lg font-medium border border-[var(--border)] bg-[var(--card)]">📄 Academic Papers</button>
+    </nav>
+
+    <!-- START HERE -->
+    <section data-section="start" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-[var(--primary)]">⭐ Start Here — Best 4 to Watch &amp; Read First</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs leading-relaxed">
+        <a href="https://www.youtube.com/watch?v=v68zYyaEmEA" target="_blank" rel="noopener" class="block rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 hover:border-[var(--primary)] transition">
+          <div class="font-bold text-sm text-[var(--link)]">📺 Solving Wordle using information theory ↗</div>
+          <div class="text-[var(--muted-foreground)] mt-0.5">Grant Sanderson (3Blue1Brown)</div>
+          <p class="mt-1.5">The single best visual explanation of Shannon entropy, bits of information, and why balanced outcome buckets beat lucky guesses.</p>
+        </a>
+        <a href="https://raw.org/information-theory/mastermind/" target="_blank" rel="noopener" class="block rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 hover:border-[var(--primary)] transition">
+          <div class="font-bold text-sm text-[var(--link)]">📖 The Mathematics of Mastermind ↗</div>
+          <div class="text-[var(--muted-foreground)] mt-0.5">Robert Eisele (RAW Math)</div>
+          <p class="mt-1.5">Reframes Mastermind as active scientific experiment design &amp; Bayesian inference — comparing minimax, entropy, and beating biased human codemakers.</p>
+        </a>
+        <a href="https://www.cs.uni.edu/~wallingf/teaching/cs3530/resources/knuth-mastermind.pdf" target="_blank" rel="noopener" class="block rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 hover:border-[var(--primary)] transition">
+          <div class="font-bold text-sm text-[var(--link)]">📄 The Computer as Master Mind (1976/77) ↗</div>
+          <div class="text-[var(--muted-foreground)] mt-0.5">Donald E. Knuth (6-page classic PDF)</div>
+          <p class="mt-1.5">The legendary paper that introduced Minimax and proved why playing an "impossible" diagnostic probe strictly shrinks the worst case.</p>
+        </a>
+        <a href="https://arxiv.org/abs/2601.19161" target="_blank" rel="noopener" class="block rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 hover:border-[var(--primary)] transition">
+          <div class="font-bold text-sm text-[var(--link)]">📄 Price of Locality in Permutation Mastermind (2026) ↗</div>
+          <div class="text-[var(--muted-foreground)] mt-0.5">Bernardo Subercaseaux (arXiv)</div>
+          <p class="mt-1.5">Proves the exact math behind our "Corridor Trap" in no-repeat Mastermind: tiny 1-swap edits trap you in Θ(n²) turns instead of O(n log n)!</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- BLOGS & INTERACTIVE EXPLAINERS -->
+    <section data-section="blogs" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-[var(--muted-foreground)]">✍️ Blogs &amp; Interactive Explainers</h2>
+      <div class="divide-y divide-[var(--border)]/60 text-xs">
+        <div class="py-2.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+          <div><a href="https://sbondaryev.dev/articles/mastermind-entropy" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Solving Mastermind with Maximum Entropy ↗</a> <span class="text-[var(--muted-foreground)]">— Sergiy Bondaryev</span></div>
+          <span class="text-[var(--muted-foreground)]">Bit-by-bit walk + interactive Max-Entropy Play Advisor</span>
+        </div>
+        <div class="py-2.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+          <div><a href="https://jakemarold.com/play/mastermind" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Mastermind | Play and Learn the Math ↗</a> <span class="text-[var(--muted-foreground)]">— Jake Marold</span></div>
+          <span class="text-[var(--muted-foreground)]">Toggle Mastermind vs Wordle feedback with live entropy hints</span>
+        </div>
+        <div class="py-2.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+          <div><a href="https://goranssongaspar.com/optimal-mastermind" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Optimal Mastermind ↗</a> <span class="text-[var(--muted-foreground)]">— Erik Göransson-Gaspar</span></div>
+          <span class="text-[var(--muted-foreground)]">Visual explainer of expected bit reduction &amp; balanced splits</span>
+        </div>
+        <div class="py-2.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+          <div><a href="https://thedailycasegame.com/mastermind-in-five-guesses-knuths-trick/" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Mastermind in five guesses: Knuth's trick ↗</a> <span class="text-[var(--muted-foreground)]">— The Daily Case</span></div>
+          <span class="text-[var(--muted-foreground)]">Crisp visual explanation of why 1122 beats 1234</span>
+        </div>
+        <div class="py-2.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+          <div><a href="https://www.kuniga.me/blog/2018/06/04/bulls-and-cows.html" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Bulls and Cows (No-Repeat Minimax) ↗</a> <span class="text-[var(--muted-foreground)]">— Kuniga</span></div>
+          <span class="text-[var(--muted-foreground)]">No-repeat Bulls &amp; Cows minimax tree &amp; branch-and-bound</span>
+        </div>
+        <div class="py-2.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+          <div><a href="https://supermastermind.github.io/playonline/strategy.html" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Strategy — Super Master Mind Online ↗</a> <span class="text-[var(--muted-foreground)]">— 5-Peg, 8-Color</span></div>
+          <span class="text-[var(--muted-foreground)]">Symmetry pruning &amp; expected-value search on 5-peg boards</span>
+        </div>
+        <div class="py-2.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+          <div><a href="https://medium.com/better-programming/solving-mastermind-with-python-cracking-a-ridiculously-hard-board-game-db6290898547" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Solving Mastermind With Python (5-Peg Board) ↗</a> <span class="text-[var(--muted-foreground)]">— Aydin Schwartz</span></div>
+          <span class="text-[var(--muted-foreground)]">Knuth minimax on a tough 5-peg, 5-color physical board</span>
+        </div>
+        <div class="py-2.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+          <div><a href="https://hakanozger.com/number-guess/how-to-play" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">How to Play Bulls and Cows (3–5 Digits, No Repeats) ↗</a> <span class="text-[var(--muted-foreground)]">— Hakan Özger</span></div>
+          <span class="text-[var(--muted-foreground)]">Human-friendly worked examples &amp; live valid-count practice</span>
+        </div>
+        <div class="py-2.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+          <div><a href="https://bohlender.pro/posts/mastermind/" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Playing Hard Mastermind Games with a SAT-based AI ↗</a> <span class="text-[var(--muted-foreground)]">— Dimitri Bohlender</span></div>
+          <span class="text-[var(--muted-foreground)]">Encoding clues as Boolean SAT formulas for massive boards</span>
+        </div>
+        <div class="py-2.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+          <div><a href="https://mathworld.wolfram.com/Mastermind.html" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Wolfram MathWorld: Mastermind ↗</a> · <a href="https://github.com/lorenzocaputi/mastermind-solvers" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">mastermind-solvers (GitHub) ↗</a></div>
+          <span class="text-[var(--muted-foreground)]">Reference optima &amp; reproducible 6-strategy benchmark code</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- YOUTUBE VIDEOS & TALKS -->
+    <section data-section="videos" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-[var(--muted-foreground)]">📺 YouTube Videos &amp; Conference Talks</h2>
+      <div class="divide-y divide-[var(--border)]/60 text-xs">
+        <div class="py-2.5"><a href="https://www.youtube.com/watch?v=v68zYyaEmEA" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Solving Wordle using information theory ↗</a> — <strong>3Blue1Brown</strong>: Gold-standard visual intuition for bits &amp; Shannon entropy.</div>
+        <div class="py-2.5"><a href="https://www.youtube.com/watch?v=fRed0Xmc2Wg" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Oh, wait, actually the best Wordle opener is not "crane"... ↗</a> — <strong>3Blue1Brown</strong>: Greedy 1-step entropy vs deeper lookahead.</div>
+        <div class="py-2.5"><a href="https://pyvideo.org/pygotham-2018/beating-mastermind-winning-games-translating-math-to-code-and-learning-from-donald-knuth.html" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Beating Mastermind: Learning from Donald Knuth ↗</a> — <strong>Adam Forsyth (PyGotham)</strong>: Translating Knuth's paper &amp; impossible probes into Python.</div>
+        <div class="py-2.5"><a href="https://www.youtube.com/watch?v=XX5TlB6xT3M" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Mastermind (Code Breaker) How to Win ↗</a> — Practical human tabletop deduction walkthrough.</div>
+        <div class="py-2.5"><a href="https://www.youtube.com/watch?v=2s3aJfRr9gE" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Information entropy (Journey into information theory) ↗</a> — <strong>Khan Academy</strong>: Entropy built directly from a guessing-game tree.</div>
+        <div class="py-2.5"><a href="https://www.youtube.com/watch?v=M5c_RFKVkko" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Entropy in Compression ↗</a> — <strong>Computerphile</strong>: Why feedback channels have hard bit ceilings.</div>
+        <div class="py-2.5"><a href="https://www.youtube.com/watch?v=_-AfhLQfb6w" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Five five-letter words with twenty-five unique letters ↗</a> — <strong>Stand-up Maths (Matt Parker)</strong>: Non-overlapping coverage sweeps vs adaptive play.</div>
+      </div>
+      <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-2.5 text-xs text-[var(--muted-foreground)]">
+        <strong class="text-[var(--foreground)]">Also great to search on YouTube:</strong> <em>"Mastermind with Steve Mould"</em> (singingbanana — Dr. James Grime comparing Random Consistent vs Sequential vs Knuth) and <em>"The Best Mastermind Strategy, Tested on 100 Million Games"</em> (Board Odds).
+      </div>
+    </section>
+
+    <!-- FORUMS & REDDIT -->
+    <section data-section="forums" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-[var(--muted-foreground)]">💬 StackExchange, BoardGameGeek, Quora &amp; Reddit</h2>
+      <div class="divide-y divide-[var(--border)]/60 text-xs">
+        <div class="py-2.5"><a href="https://puzzling.stackexchange.com/questions/546/clever-ways-to-solve-mastermind" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Clever ways to solve Mastermind? ↗</a> — <em>Puzzling Stack Exchange</em>: Human tabletop heuristics vs Knuth &amp; Koyama–Lai.</div>
+        <div class="py-2.5"><a href="https://puzzling.stackexchange.com/questions/136920/how-many-guesses-do-you-need-at-most-to-solve-mastermind-variants" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Worst-case bounds across Mastermind variants (incl. 5-peg) ↗</a> — <em>Puzzling Stack Exchange</em>.</div>
+        <div class="py-2.5"><a href="https://math.stackexchange.com/questions/1192961/knuths-mastermind-algorithm" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Knuth's mastermind algorithm explained ↗</a> — <em>Math Stack Exchange</em>: Why evaluating eliminated guesses produces tighter splits.</div>
+        <div class="py-2.5"><a href="https://stackoverflow.com/questions/1185634/how-to-solve-the-mastermind-guessing-game" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">How to solve the Mastermind guessing game? ↗</a> — <em>Stack Overflow</em>: Minimax, entropy, and state-space pruning compared.</div>
+        <div class="py-2.5"><a href="https://www.quora.com/Is-it-easy-to-play-the-board-game-Mastermind-by-applying-an-algorithm" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Can humans play Mastermind using an algorithm? ↗</a> &amp; <a href="https://www.quora.com/In-a-Mastermind-game-Unique-digits-After-each-guess-you-get-feedback-as-correct-digit-and-position-and-bs-correct-digit-but-wrong-position-in-the-format-a-as-b-bs-What-is-the-maximum-number-of-guesses-needed-to-guarantee" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Unique-digit (no-repeat) bounds ↗</a> — <em>Quora</em>.</div>
+        <div class="py-2.5"><a href="https://boardgamegeek.com/boardgame/2392/mastermind" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Mastermind Forums ↗</a> — <em>BoardGameGeek</em> · <a href="https://rosettacode.org/wiki/Bulls_and_cows/Player" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Bulls &amp; Cows Player ↗</a> — <em>Rosetta Code</em>.</div>
+      </div>
+      <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-2.5 text-xs text-[var(--muted-foreground)]">
+        <strong class="text-[var(--foreground)]">Top Reddit Threads to Search:</strong> <code>r/boardgames</code> — <em>"Mastermind / Code Breaker Practical Strategy"</em> &amp; <em>"5x8 Mastermind strategy"</em> · <code>r/math</code> — <em>"Trying to understand Knuth's perfect strategy for the codebreaker in Mastermind"</em>.
+      </div>
+    </section>
+
+    <!-- ACADEMIC PAPERS -->
+    <section data-section="papers" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-[var(--muted-foreground)]">📄 Landmark Academic Papers</h2>
+
+      <div class="space-y-1.5 text-xs">
+        <h3 class="font-bold text-[var(--primary)]">Classic Foundations &amp; Information Theory</h3>
+        <ul class="space-y-1.5 list-disc pl-5 text-[var(--muted-foreground)]">
+          <li><a href="https://www.cs.uni.edu/~wallingf/teaching/cs3530/resources/knuth-mastermind.pdf" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Knuth (1976/77) — The Computer as Master Mind ↗</a>: Minimax (≤ 5 turns on 4×6) &amp; impossible diagnostic probes.</li>
+          <li><a href="https://doi.org/10.1007/BF01917147" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Neuwirth (1982) — Some strategies for Mastermind ↗</a>: Introduced Shannon entropy &amp; hybrid stage heuristics.</li>
+          <li><a href="https://api.semanticscholar.org/CorpusID:199116617" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Koyama &amp; Lai (1993) — An Optimal Mastermind Strategy ↗</a>: Exact optimal average (4.340 on 4×6; trade-off with worst-case 5 vs 6).</li>
+          <li><a href="https://doi.org/10.3233/ICG-2005-28105" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Kooi (2005) — Yet Another Mastermind Strategy ↗</a>: "Most Parts" heuristic &amp; full benchmark vs Knuth, Irving, Neuwirth.</li>
+          <li><a href="https://arxiv.org/abs/2511.19446" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Gür (2025) — The Quality of Information: Weighted Entropy ↗</a>: Weighting feedback bits by subproblem difficulty gets within 0.2% of global optimality!</li>
+        </ul>
+      </div>
+
+      <div class="space-y-1.5 text-xs">
+        <h3 class="font-bold text-[var(--primary)]">No-Repeat (Bulls &amp; Cows / Permutation) &amp; Generalized Boards</h3>
+        <ul class="space-y-1.5 list-disc pl-5 text-[var(--muted-foreground)]">
+          <li><a href="https://arxiv.org/abs/2207.04845" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Tanaka (1996 / 2022) — An optimal MOO strategy ↗</a>: Solves 4-digit no-repeat Bulls &amp; Cows (5.213 avg) + 2-player head-to-head game theory.</li>
+          <li><a href="https://arxiv.org/abs/1306.1713" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Jäger &amp; Peczarski (2013/15) — Generalized AB Game Worst-Case Bounds ↗</a>: Exact bounds for no-repeat Mastermind.</li>
+          <li><a href="https://arxiv.org/abs/2103.02527" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Larcher, Martinsson &amp; Steger (2021/22) — Static Permutation Mastermind in O(n log n) ↗</a>: Optimal non-adaptive no-repeat bounds.</li>
+          <li><a href="https://arxiv.org/abs/2601.19161" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Subercaseaux (2026) — Price of Locality in Permutation Mastermind ↗</a>: Formal proof of the Corridor Trap (Θ(n²) vs O(n log n)).</li>
+          <li><a href="https://arxiv.org/abs/1305.1010" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Ville (2013) — Optimal Mastermind (4,7) &amp; Symmetry Pruning ↗</a> · <a href="https://arxiv.org/abs/1607.04597" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Berger, Chute &amp; Stone (2016) ↗</a>.</li>
+        </ul>
+      </div>
+
+      <div class="space-y-1.5 text-xs">
+        <h3 class="font-bold text-[var(--primary)]">Cognitive Science — How Human Brains Play Mastermind</h3>
+        <ul class="space-y-1.5 list-disc pl-5 text-[var(--muted-foreground)]">
+          <li><a href="https://doi.org/10.1037/0278-7393.8.5.475" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Laughlin, Lange &amp; Adamopoulos (1982) — Selection strategies for Mastermind ↗</a>: Humans naturally avoid "impossible" diagnostic probes.</li>
+          <li><a href="https://doi.org/10.3758/BF03202646" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Best (1990) — Knowledge acquisition &amp; strategic action ↗</a>: The human working-memory trade-off (easier-to-read deltas vs raw bits).</li>
+          <li><a href="https://cogsci.mindmodeling.org/2018/papers/0527/index.html" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Zhao et al. (2018) — Dynamic Epistemic Logic &amp; Cognitive Difficulty ↗</a>: Belief-update complexity predicts human errors better than candidate count.</li>
+          <li><a href="https://doi.org/10.1101/540666" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Schulz et al. (2019) — Entropy Mastermind &amp; Bayesian Active Learning ↗</a> · <a href="https://doi.org/10.3389/feduc.2020.533998" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Taylor et al. (2020) — Paradox of Help Seeking ↗</a>.</li>
+        </ul>
+      </div>
+
+      <div class="space-y-1.5 text-xs">
+        <h3 class="font-bold text-[var(--primary)]">Complexity, Linear Breakthrough &amp; Alternative Solvers</h3>
+        <ul class="space-y-1.5 list-disc pl-5 text-[var(--muted-foreground)]">
+          <li><a href="https://arxiv.org/abs/cs/0512049" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Stuckman &amp; Zhang (2005) — Mastermind is NP-Complete ↗</a> · <a href="https://arxiv.org/abs/1111.6922" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Viglietta (2011) — #P-Completeness ↗</a>.</li>
+          <li><a href="https://arxiv.org/abs/0904.4911" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Goodrich (2009) — Black-Peg Complexity &amp; Genomic Privacy Attacks ↗</a>.</li>
+          <li><a href="https://arxiv.org/abs/2011.05921" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Martinsson &amp; Su (2020/24) — Mastermind with a Linear Θ(n) Number of Queries ↗</a>: Settled a 37-year open problem!</li>
+          <li><a href="https://doi.org/10.1016/j.cor.2008.06.004" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Berghman, Goossens &amp; Leus (2009) — Genetic Algorithms ↗</a> · <a href="https://arxiv.org/abs/1712.02723" target="_blank" rel="noopener" class="font-semibold text-[var(--link)] hover:underline">Jiang &amp; Polyanskii (2019) — Hamming Graph Metric Dimension ↗</a>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-[var(--muted-foreground)] pb-4">
+      <a href="index.html" class="text-[var(--link)] hover:underline font-medium">← Return to Mastermind Science Lab &amp; Coach</a>
+    </footer>
+  </div>
+
+<script>
+(() => {
+  // Share theme with index.html via localStorage
+  const saved = (() => { try { return localStorage.getItem('mm_theme'); } catch (_) { return null; } })();
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  let theme = saved || (prefersDark ? 'dark' : 'light');
+  function applyTheme(t) {
+    theme = t;
+    document.documentElement.setAttribute('data-theme', t);
+    document.getElementById('btn-theme').textContent = t === 'dark' ? '☀️ Light' : '🌙 Dark';
+    document.getElementById('meta-theme-color').setAttribute('content', t === 'dark' ? '#09090b' : '#f4f4f5');
+    try { localStorage.setItem('mm_theme', t); } catch (_) {}
+  }
+  document.getElementById('btn-theme').addEventListener('click', () => applyTheme(theme === 'dark' ? 'light' : 'dark'));
+  applyTheme(theme);
+
+  // Category filtering
+  const btns = document.querySelectorAll('.cat-btn');
+  const secs = document.querySelectorAll('[data-section]');
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.cat;
+      btns.forEach(b => {
+        const active = b.dataset.cat === cat;
+        b.classList.toggle('pill-active', active);
+        b.classList.toggle('bg-[var(--card)]', !active);
+      });
+      secs.forEach(s => s.classList.toggle('hidden', cat !== 'all' && s.dataset.section !== cat));
+    });
+  });
+})();
+</script>
+</body>
+</html>

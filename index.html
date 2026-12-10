@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mastermind Science Lab &amp; Coach (5 Holes · 6 Colors)</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#09090b" id="meta-theme-color" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2318181b'/><circle cx='18' cy='22' r='8' fill='%23ec4899'/><circle cx='46' cy='22' r='8' fill='%23facc15'/><circle cx='18' cy='44' r='8' fill='%2322c55e'/><circle cx='46' cy='44' r='8' fill='%2314b8a6'/></svg>" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root, [data-theme="light"] {
+      --background: #f4f4f5;
+      --card: #ffffff;
+      --border: #d4d4d8;
+      --card-border: #e4e4e7;
+      --foreground: #18181b;
+      --muted-foreground: #52525b;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e4e4e7;
+      --secondary-foreground: #18181b;
+      --link: #2563eb;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    [data-theme="dark"] {
+      --background: #09090b;
+      --card: #18181b;
+      --border: #3f3f46;
+      --card-border: #27272a;
+      --foreground: #f4f4f5;
+      --muted-foreground: #a1a1aa;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #27272a;
+      --secondary-foreground: #f4f4f5;
+      --link: #60a5fa;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+    }
+
+    * { touch-action: manipulation; }
+    .peg-btn { transition: transform 0.1s ease, opacity 0.1s ease; }
+    .peg-btn:hover:not(:disabled) { transform: translateY(-1px) scale(1.04); }
+    .peg-btn:active:not(:disabled) { transform: scale(0.94); }
+    .peg-3d {
+      box-shadow:
+        inset -3px -4px 6px rgba(0, 0, 0, 0.35),
+        inset 3px 3px 5px rgba(255, 255, 255, 0.42),
+        0 2px 4px rgba(0, 0, 0, 0.25);
+    }
+    .hole-empty { box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35); }
+    .feedback-tray {
+      background: rgba(120, 113, 108, 0.24);
+      border: 1px solid rgba(120, 113, 108, 0.45);
+    }
+    .feedback-black {
+      background: radial-gradient(circle at 30% 30%, #3f3f46, #09090b 72%);
+      border: 1.5px solid #e4e4e7;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+    }
+    .feedback-white {
+      background: radial-gradient(circle at 30% 30%, #ffffff, #e4e4e7 78%);
+      border: 1.5px solid #27272a;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+    .feedback-empty {
+      border: 1.5px dashed #71717a;
+      background: rgba(113, 113, 122, 0.14);
+    }
+    .tab-active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+    .forced-cell {
+      box-shadow: inset 0 0 0 2px var(--primary);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen m-0 p-3 sm:p-5">
+  <div class="max-w-7xl mx-auto space-y-4">
+
+    <!-- Header & Controls -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">Mastermind Science Lab &amp; Coach</h1>
+          <span class="text-xs font-mono px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">5 Holes · 6 Colors · 720</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+          Bottom-to-top board + built-in 6×6 Deduction Sheet + transparent S/A/B/C Information-Theory Coach.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs">
+          <button id="mode-play" class="px-2.5 py-1.5 rounded-md font-medium transition tab-active">Play vs. Coach</button>
+          <button id="mode-mirror" class="px-2.5 py-1.5 rounded-md font-medium transition text-[var(--muted-foreground)]">Mirror Board</button>
+        </div>
+
+        <select id="drill-mode" class="text-xs bg-[var(--background)] border border-[var(--border)] rounded-lg px-2 py-1.5 text-[var(--foreground)]" title="Pick a random game or practice a specific Turn-1 scenario">
+          <option value="random">Drill: Random (720)</option>
+          <option value="3-2">Drill: 3B 2W Corridor</option>
+          <option value="4-0">Drill: 4B 0W Corridor</option>
+          <option value="0-5">Drill: 0B 5W Derangement</option>
+          <option value="0-4">Drill: 0B 4W Common</option>
+        </select>
+
+        <label class="inline-flex items-center gap-1.5 text-xs bg-[var(--background)] border border-[var(--border)] rounded-lg px-2 py-1.5 cursor-pointer select-none">
+          <input id="allow-repeat-guesses" type="checkbox" class="accent-[var(--primary)]" />
+          <span>Repeat guesses</span>
+        </label>
+
+        <button id="btn-open-guide" class="text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition" title="Open the complete Science & Strategy Guide">
+          📖 Guide
+        </button>
+
+        <a id="btn-open-resources" href="resources.html" target="_blank" rel="noopener" class="text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition" title="Open curated Mastermind papers, blogs, videos & forums in a new page">
+          📚 Resources ↗
+        </a>
+
+        <button id="btn-theme" class="text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition" title="Toggle Dark / Light mode">🌙 Dark</button>
+        <button id="btn-new-game" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
+          New Game
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Metrics Bar -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-xs text-[var(--muted-foreground)]">Remaining Secrets</div>
+        <div class="flex items-baseline gap-1.5 mt-0.5">
+          <span id="stat-remaining" class="text-xl font-bold font-mono tabular-nums">720</span>
+          <span class="text-xs text-[var(--muted-foreground)]">/ 720</span>
+        </div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-xs text-[var(--muted-foreground)]">Uncertainty Left</div>
+        <div class="flex items-baseline gap-1.5 mt-0.5">
+          <span id="stat-bits" class="text-xl font-bold font-mono tabular-nums">9.49</span>
+          <span class="text-xs text-[var(--muted-foreground)]">bits</span>
+        </div>
+        <div class="w-full h-1.5 bg-[var(--background)] rounded-full mt-1.5 overflow-hidden">
+          <div id="bits-bar" class="h-full bg-[var(--primary)] transition-all duration-300" style="width: 100%"></div>
+        </div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-[var(--muted-foreground)]">Last Move Grade</span>
+          <button id="btn-open-grade-guide" class="text-xs text-[var(--link)] hover:underline">Why?</button>
+        </div>
+        <div class="flex items-baseline gap-2 mt-0.5">
+          <span id="stat-grade" class="text-xl font-bold font-mono">—</span>
+          <span id="stat-grade-sub" class="text-xs text-[var(--muted-foreground)] truncate">Make Turn 1</span>
+        </div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-xs text-[var(--muted-foreground)]">Missing Color (OUT)</div>
+        <div id="stat-missing" class="text-sm font-semibold mt-1 truncate">Unknown (1/6 each)</div>
+        <div id="stat-missing-sub" class="text-xs text-[var(--muted-foreground)]">2.58 bits color-set</div>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- LEFT COLUMN (5 cols): Physical Board -->
+      <div class="lg:col-span-5 space-y-4">
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold" id="board-title">Your Physical Board (↑ Bottom to Top)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Tap colors or press 1–6 / P Y G R T B.</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-undo-turn" class="text-xs px-2.5 py-1.5 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] transition disabled:opacity-40" disabled>Undo</button>
+              <button id="btn-reveal-secret" class="text-xs px-2.5 py-1.5 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] transition">Reveal</button>
+            </div>
+          </div>
+
+          <!-- Secret Shield -->
+          <div id="secret-banner" class="hidden rounded-lg border border-[var(--border)] bg-[var(--background)] p-2.5 flex items-center justify-between">
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">Secret Code:</span>
+            <div id="secret-pegs" class="flex items-center gap-2"></div>
+          </div>
+
+          <!-- Win / Contradiction Alert -->
+          <div id="alert-box" class="hidden rounded-lg p-3 text-xs border"></div>
+
+          <!-- Past Turns History (Above the peg picker; climbs bottom-to-top: #1 at bottom -> newest on top!) -->
+          <div id="history-list" class="space-y-2"></div>
+
+          <!-- Active Turn Card (Below guesses — right where your thumb rests on mobile!) -->
+          <div id="active-turn-card" class="rounded-xl border-2 border-[var(--primary)]/50 bg-[var(--background)] p-3 space-y-3">
+            <div class="flex items-center justify-between">
+              <span id="turn-label" class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">Turn 1 · Place 5 Pegs</span>
+              <div class="flex items-center gap-2.5">
+                <button id="btn-peek-move" class="text-xs text-[var(--link)] hover:underline disabled:opacity-40" disabled>Preview Math</button>
+                <button id="btn-clear-row" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Clear</button>
+              </div>
+            </div>
+
+            <!-- 5 Holes -->
+            <div class="flex items-center justify-between gap-2 py-1">
+              <div id="draft-holes" class="flex items-center gap-2 sm:gap-2.5"></div>
+              <div id="draft-consistency" class="text-xs font-mono text-right text-[var(--muted-foreground)]"></div>
+            </div>
+
+            <!-- 6-Color Peg Tray (Thumb-friendly!) -->
+            <div class="space-y-1.5">
+              <div class="grid grid-cols-6 gap-1.5" id="color-tray"></div>
+              <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] pt-0.5">
+                <span>Tap any hole to pick its slot (or clear)</span>
+                <span id="omitted-indicator" class="font-mono"></span>
+              </div>
+            </div>
+
+            <!-- Mirror Mode Feedback Input -->
+            <div id="mirror-feedback-panel" class="hidden border-t border-[var(--border)] pt-3 space-y-2">
+              <div class="text-xs font-semibold">Enter Feedback From Your Real Board:</div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="flex items-center justify-between bg-[var(--card)] border border-[var(--border)] rounded-lg px-2 py-1.5">
+                  <span class="text-xs flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full feedback-black inline-block"></span>Black</span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-fb="b" data-d="-1" class="w-7 h-7 rounded border border-[var(--border)] text-xs font-bold hover:bg-[var(--secondary)]">−</button>
+                    <span id="mirror-b" class="w-4 text-center font-mono font-bold text-sm">0</span>
+                    <button type="button" data-fb="b" data-d="1" class="w-7 h-7 rounded border border-[var(--border)] text-xs font-bold hover:bg-[var(--secondary)]">+</button>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between bg-[var(--card)] border border-[var(--border)] rounded-lg px-2 py-1.5">
+                  <span class="text-xs flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full feedback-white inline-block"></span>White</span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-fb="w" data-d="-1" class="w-7 h-7 rounded border border-[var(--border)] text-xs font-bold hover:bg-[var(--secondary)]">−</button>
+                    <span id="mirror-w" class="w-4 text-center font-mono font-bold text-sm">0</span>
+                    <button type="button" data-fb="w" data-d="1" class="w-7 h-7 rounded border border-[var(--border)] text-xs font-bold hover:bg-[var(--secondary)]">+</button>
+                  </div>
+                </div>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)]" id="mirror-valid-hint">With no-repeat guesses, Black + White is always 4 or 5 (never 4B 1W).</p>
+            </div>
+
+            <!-- Live Draft Preview -->
+            <div id="draft-preview-box" class="hidden rounded-lg border border-[var(--border)] bg-[var(--card)] p-2.5 text-xs space-y-1.5"></div>
+
+            <!-- Submit Row -->
+            <div class="flex items-center gap-2">
+              <button id="btn-submit" class="flex-1 py-2.5 px-4 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold text-sm hover:opacity-90 transition disabled:opacity-40" disabled>
+                Submit Guess
+              </button>
+              <button id="btn-apply-coach" class="hidden py-2.5 px-3 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-xs font-medium transition">
+                Try Coach
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN (7 cols): ALWAYS-HANDY 6x6 DEDUCTION SHEET + SCIENCE COACH -->
+      <div class="lg:col-span-7 space-y-4">
+
+        <!-- PINNED PAPERLESS 6x6 DEDUCTION SHEET (Always right on the playing page!) -->
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 space-y-3 select-none">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-bold">6×6 Paperless Deduction Sheet</h2>
+              <button id="btn-toggle-sheet" class="text-xs text-[var(--link)] hover:underline">Hide</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <label class="inline-flex items-center gap-1 cursor-pointer text-[var(--muted-foreground)]" title="Locking ✓ automatically puts × across the rest of that row and column">
+                <input id="sheet-auto-sudoku" type="checkbox" checked class="accent-[var(--primary)]" />
+                <span>Auto-Sudoku</span>
+              </label>
+              <button id="btn-sheet-undo" class="px-2 py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)] disabled:opacity-35" disabled>Undo</button>
+              <button id="btn-sheet-check" class="px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90">Check</button>
+              <button id="btn-sheet-clear" class="px-2 py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)]">Clear</button>
+            </div>
+          </div>
+
+          <div id="sheet-body" class="space-y-2.5">
+            <!-- Mobile-friendly tap brush selector -->
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="inline-flex flex-wrap items-center gap-1 bg-[var(--background)] border border-[var(--border)] rounded-lg p-0.5" id="brush-bar">
+                <button data-brush="cycle" class="brush-btn px-2 py-1 rounded-md font-medium tab-active">Tap: Cycle</button>
+                <button data-brush="1" class="brush-btn px-2 py-1 rounded-md font-medium text-[var(--error)]">× Out</button>
+                <button data-brush="2" class="brush-btn px-2 py-1 rounded-md font-medium text-[var(--success)]">✓ Lock</button>
+                <button data-brush="3" class="brush-btn px-2 py-1 rounded-md font-medium text-[var(--warning)]">★ Clue</button>
+                <button data-brush="0" class="brush-btn px-2 py-1 rounded-md font-medium text-[var(--muted-foreground)]">Erase</button>
+              </div>
+              <span class="text-xs text-[var(--muted-foreground)] hidden sm:inline">Right-click locks ✓</span>
+            </div>
+
+            <div id="sheet-feedback" class="hidden rounded-lg p-2.5 text-xs border"></div>
+
+            <div class="w-full overflow-x-auto">
+              <table class="w-full border-collapse text-xs" id="deduction-table"></table>
+            </div>
+
+            <!-- Live Assembled Code Preview -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)] text-xs">
+              <div class="flex items-center gap-1.5" id="sheet-code-preview"></div>
+              <button id="btn-load-from-sheet" class="hidden text-xs px-2.5 py-1 rounded-md bg-[var(--secondary)] hover:opacity-90 font-medium">Load into Holes ↑</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCIENCE COACH & ANALYTICS TABS -->
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+            <div class="inline-flex flex-wrap gap-1 text-xs">
+              <button data-tab="coach" class="tab-btn px-3 py-1.5 rounded-lg font-medium transition tab-active">Coach &amp; Grades</button>
+              <button data-tab="bayes" class="tab-btn px-3 py-1.5 rounded-lg font-medium transition text-[var(--muted-foreground)] hover:bg-[var(--secondary)]">Exact Bayes %</button>
+              <button data-tab="partitions" class="tab-btn px-3 py-1.5 rounded-lg font-medium transition text-[var(--muted-foreground)] hover:bg-[var(--secondary)]">Entropy Buckets</button>
+              <button data-tab="endgame" class="tab-btn px-3 py-1.5 rounded-lg font-medium transition text-[var(--muted-foreground)] hover:bg-[var(--secondary)]">Bits &amp; Codes</button>
+            </div>
+
+            <select id="hint-level" class="text-xs bg-[var(--background)] border border-[var(--border)] rounded-lg px-2 py-1 text-[var(--foreground)]">
+              <option value="full">Coach: Full Analysis</option>
+              <option value="guided">Coach: Hints Only</option>
+            </select>
+          </div>
+
+          <!-- TAB 1: COACH & GRADES -->
+          <div id="panel-coach" class="space-y-3.5">
+            <!-- Turn Post-Mortem -->
+            <div id="coach-last-move" class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3.5 space-y-2"></div>
+
+            <!-- Transparent S / A / B / C Grade Guide -->
+            <details id="grade-guide-details" class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 text-xs">
+              <summary class="font-bold cursor-pointer select-none flex items-center justify-between">
+                <span>How Move Grades Work (S · A · B · C &amp; Lucky Wins)</span>
+                <span class="text-[var(--muted-foreground)] font-normal">tap to expand</span>
+              </summary>
+              <div class="mt-2.5 space-y-2 text-[var(--muted-foreground)] leading-relaxed">
+                <p>
+                  Grades judge <strong class="text-[var(--foreground)]">decision quality BEFORE you saw the feedback</strong> (Information Theory), not whether you got lucky. Every guess splits the remaining secrets into buckets — higher <em>Expected Bits</em> means flatter, safer buckets.
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+                  <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-2"><strong class="font-mono text-[var(--success)]">S — Optimal:</strong> ≥ 98.5% of max bits (within 0.03b) or exact forced win.</div>
+                  <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-2"><strong class="font-mono text-[var(--success)]">A — Strong:</strong> ≥ 91% of max bits (within 0.18b) — great balance.</div>
+                  <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-2"><strong class="font-mono text-[var(--warning)]">B — Solid:</strong> ≥ 78% of max bits (within 0.45b) — decent, slight room to sharpen.</div>
+                  <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-2"><strong class="font-mono text-[var(--error)]">C — Risky / Low-Info:</strong> &lt; 78% of max bits — re-tested 0% cells, omitted a known-IN color, or gambled on 1 door in a Corridor Trap.</div>
+                </div>
+                <p class="pt-1">
+                  <strong class="text-[var(--foreground)]">Why can a winning move say <code>C★</code> (Lucky Win)?</strong> Suppose 5 codes are still possible and you guess one directly: you have a 20% chance to win immediately, but an 80% chance to only eliminate 1 code (0.72 expected bits vs 1.92 bits for a diagnostic probe). If you happen to hit that 20% win, congrats — it's marked <strong class="font-mono text-[var(--warning)]">C★ Lucky Win</strong> to celebrate the win while still showing the odds were risky!
+                </p>
+              </div>
+            </details>
+
+            <!-- Human Brain Advice -->
+            <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3.5 space-y-1.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">How to Think About This Turn</div>
+              <div id="human-reasoning-text" class="text-xs sm:text-sm leading-relaxed space-y-1.5"></div>
+            </div>
+
+            <!-- 4 Scientific Thinking Styles -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Next Move — 4 Scientific Thinking Styles</h3>
+                <span id="coach-state-tag" class="text-xs font-mono text-[var(--muted-foreground)]">720 codes · 9.49 bits</span>
+              </div>
+              <div id="thinking-styles-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+          </div>
+
+          <!-- TAB 2: EXACT BAYES % MATRIX -->
+          <div id="panel-bayes" class="hidden space-y-3">
+            <div>
+              <h3 class="text-sm font-bold">Exact Bayesian Probability Matrix (Doubly Stochastic)</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">Exact live odds of every color in every hole (plus OUT). Every row &amp; column sums to 100%.</p>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse text-xs" id="bayes-table"></table>
+            </div>
+          </div>
+
+          <!-- TAB 3: ENTROPY PARTITIONS -->
+          <div id="panel-partitions" class="hidden space-y-3">
+            <div>
+              <h3 class="text-sm font-bold">Shannon Entropy Buckets (Your Move vs. Optimal)</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">Flat, even bars = high entropy (S/A). One giant towering bar = low entropy (C).</p>
+            </div>
+            <div id="partition-compare" class="space-y-3"></div>
+          </div>
+
+          <!-- TAB 4: BITS CURVE & CANDIDATES -->
+          <div id="panel-endgame" class="hidden space-y-4">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold">Uncertainty Curve (Bits Remaining)</h3>
+                <span class="text-xs text-[var(--muted-foreground)]">Optimal avg ≈ 4.80 · Max = 6</span>
+              </div>
+              <div id="bits-chart" class="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 overflow-x-auto"></div>
+            </div>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold">Surviving Valid Codes (<span id="cand-count-label">720</span>)</h3>
+                <label class="inline-flex items-center gap-1.5 text-xs cursor-pointer">
+                  <input id="toggle-show-cands" type="checkbox" class="accent-[var(--primary)]" />
+                  <span>Show list (best ≤ 20)</span>
+                </label>
+              </div>
+              <div id="candidates-container" class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 text-xs text-[var(--muted-foreground)]"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLICK-TO-OPEN SCIENCE GUIDE MODAL (Hidden from main screen until tapped!) -->
+  <div id="guide-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-5 bg-black/65 backdrop-blur-xs">
+    <div class="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] shadow-2xl overflow-hidden">
+      <!-- Sticky Modal Header -->
+      <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-[var(--border)] bg-[var(--background)] shrink-0">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold">📖 Mastermind Science Guide (5 Holes · 6 Colors)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Quick tabletop &amp; phone reference — tap any section below.</p>
+        </div>
+        <button id="btn-close-guide" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] text-xs font-semibold">✕ Close</button>
+      </div>
+
+      <!-- Guide Section Tabs -->
+      <div class="flex items-center gap-1 px-3 py-2 border-b border-[var(--border)] bg-[var(--card)] overflow-x-auto whitespace-nowrap text-xs shrink-0">
+        <button data-gtab="core" class="gtab-btn px-2.5 py-1.5 rounded-lg font-medium tab-active">Core &amp; 6×6 Grid</button>
+        <button data-gtab="turn2" class="gtab-btn px-2.5 py-1.5 rounded-lg font-medium text-[var(--muted-foreground)] hover:bg-[var(--secondary)]">Turn-2 Playbook</button>
+        <button data-gtab="corridor" class="gtab-btn px-2.5 py-1.5 rounded-lg font-medium text-[var(--muted-foreground)] hover:bg-[var(--secondary)]">Corridor &amp; Mask</button>
+        <button data-gtab="repeats" class="gtab-btn px-2.5 py-1.5 rounded-lg font-medium text-[var(--muted-foreground)] hover:bg-[var(--secondary)]">Repeat Guesses</button>
+        <button data-gtab="grades" class="gtab-btn px-2.5 py-1.5 rounded-lg font-medium text-[var(--muted-foreground)] hover:bg-[var(--secondary)]">Grades &amp; Math</button>
+        <button data-gtab="resources" class="gtab-btn px-2.5 py-1.5 rounded-lg font-medium text-[var(--muted-foreground)] hover:bg-[var(--secondary)]">📚 Resources</button>
+      </div>
+
+      <!-- Scrollable Guide Content -->
+      <div class="p-4 overflow-y-auto space-y-4 text-xs sm:text-sm leading-relaxed">
+
+        <!-- SECTION 1: CORE & 6x6 GRID -->
+        <div id="gpanel-core" class="space-y-3">
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-1.5">
+            <h3 class="font-bold text-sm">1. The "Phantom 6th Hole" Secret (720 Codes)</h3>
+            <p class="text-[var(--muted-foreground)]">With <strong>6 colors</strong> (<code>P Y G R T B</code>) and <strong>5 holes</strong> (no repeats), there are <code>6×5×4×3×2 = 720</code> secrets (<strong>9.49 bits</strong>). Every secret leaves out <strong>exactly 1 color</strong> — imagine an invisible 6th hole called <strong>OUT</strong>. Now the game is a clean <strong>6×6 Sudoku</strong>: one <code>✓</code> per row, one <code>✓</code> per column!</p>
+          </div>
+
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-1.5">
+            <h3 class="font-bold text-sm">2. The "Always 4 or 5" Law (No-Repeat Guesses)</h3>
+            <ul class="list-disc pl-5 space-y-1 text-[var(--muted-foreground)]">
+              <li><strong>Total (B + W) = 5</strong> (16.7% chance): The 1 color you left out is <strong>100% OUT</strong>! Lock <code>✓</code> in its OUT cell and <code>×</code> its row &amp; column.</li>
+              <li><strong>Total (B + W) = 4</strong> (83.3% chance): The 1 color you left out is <strong>100% IN</strong>! Put <code>×</code> in its OUT cell immediately.</li>
+              <li><strong>0 Blacks:</strong> Put <code>×</code> on all 5 tested <code>(color, hole)</code> cells!</li>
+              <li><strong><code>4B 1W</code> is impossible</strong> — only 10 feedback outcomes exist.</li>
+            </ul>
+          </div>
+
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-1.5">
+            <h3 class="font-bold text-sm">3. Information Theory Shortcut ("Bits &amp; Balanced Buckets")</h3>
+            <p class="text-[var(--muted-foreground)]">1 bit = cutting possibilities in half (÷2). A great guess slices remaining codes into <strong>flat, even buckets</strong> — not one giant bucket. Ask yourself before guessing: <em>"Can I already predict the Black/White reply?"</em> If yes, your guess has low entropy; change pegs to make multiple replies equally plausible!</p>
+          </div>
+        </div>
+
+        <!-- SECTION 2: TURN-2 PLAYBOOK -->
+        <div id="gpanel-turn2" class="hidden space-y-3">
+          <p class="text-[var(--muted-foreground)]">Open with <strong><code>P Y G R T</code></strong> (leaving <code>B</code> out). Every distinct opener is identical by symmetry (2.36 bits). Then follow this proven Turn-2 table:</p>
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                  <th class="text-left py-2 pr-2">Turn 1 Reply</th>
+                  <th class="text-left py-2 px-2">Optimal Turn 2</th>
+                  <th class="text-left py-2 pl-2">Why It Works</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--border)]/60">
+                <tr><td class="py-2 pr-2 font-mono font-bold">0B 4W (37%)</td><td class="py-2 px-2 font-mono font-bold text-[var(--primary)]">Y G R T B</td><td class="py-2 pl-2 text-[var(--muted-foreground)]"><strong>#1 Optimal (2.57b)!</strong> Avoids all 5 dead cells + adds 100%-IN <code>B</code> + tests <code>P</code>=OUT.</td></tr>
+                <tr><td class="py-2 pr-2 font-mono font-bold">1B 3W (31%)</td><td class="py-2 px-2 font-mono font-bold text-[var(--primary)]">P G R T B</td><td class="py-2 pl-2 text-[var(--muted-foreground)]">Freeze 1, drop <code>Y</code>, shift 3, add <code>B</code> (2.47b optimal consistent).</td></tr>
+                <tr><td class="py-2 pr-2 font-mono font-bold">2B 2W (13%)</td><td class="py-2 px-2 font-mono font-bold text-[var(--primary)]">P Y R T B</td><td class="py-2 pl-2 text-[var(--muted-foreground)]"><strong>#1 Optimal (2.63b)!</strong> Freeze 2 (40% spots), drop <code>G</code>, shift 2, add <code>B</code>.</td></tr>
+                <tr><td class="py-2 pr-2 font-mono font-bold">0B 5W (6%)</td><td class="py-2 px-2 font-mono font-bold text-[var(--primary)]">Y G R T P</td><td class="py-2 pl-2 text-[var(--muted-foreground)]"><code>B</code> is OUT! Slide all 5 left (or right) — 2.02b optimal consistent.</td></tr>
+                <tr><td class="py-2 pr-2 font-mono font-bold">1B 4W (6%)</td><td class="py-2 px-2 font-mono font-bold text-[var(--primary)]">P G R T Y</td><td class="py-2 pl-2 text-[var(--muted-foreground)]"><code>B</code> is OUT! Freeze 1 peg, rotate the other 4 (1.82b).</td></tr>
+                <tr><td class="py-2 pr-2 font-mono font-bold">2B 3W (3%)</td><td class="py-2 px-2 font-mono font-bold text-[var(--primary)]">P Y R T G</td><td class="py-2 pl-2 text-[var(--muted-foreground)]"><code>B</code> is OUT! Freeze 2 pegs, rotate 3 — splits 20 codes evenly into {7,6,6,1}!</td></tr>
+                <tr><td class="py-2 pr-2 font-mono font-bold">3B 2W (1.4%)</td><td class="py-2 px-2 font-mono font-bold text-[var(--warning)]">Y P R G T</td><td class="py-2 pl-2 text-[var(--muted-foreground)]"><strong>Corridor Trap!</strong> Swap 2 pairs at once (diagnostic probe → {4,4,2}).</td></tr>
+                <tr><td class="py-2 pr-2 font-mono font-bold">4B 0W / 3B 1W</td><td class="py-2 px-2 font-mono font-bold text-[var(--warning)]">P Y R T B / P G R T B</td><td class="py-2 pl-2 text-[var(--muted-foreground)]"><strong>Corridor Trap!</strong> Move extra pegs to create unique feedback barcodes!</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-1">
+            <h3 class="font-bold text-sm">Midgame 4-Rule Checklist (Turns 3–4)</h3>
+            <ol class="list-decimal pl-5 space-y-1 text-[var(--muted-foreground)]">
+              <li>Still don't know who is <strong>OUT</strong>? Leave out a color whose OUT box is still blank!</li>
+              <li>Avoid <code>×</code> cells (unless running a deliberate probe or dead-color mask).</li>
+              <li><strong>5-Second Consistency Check:</strong> Glance up at earlier turns — does your planned guess match every earlier row's Black count?</li>
+              <li>If ≤ 10 very similar codes remain, watch out for a Corridor Trap!</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- SECTION 3: CORRIDOR & DEAD-COLOR MASKING -->
+        <div id="gpanel-corridor" class="hidden space-y-3">
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-1.5">
+            <h3 class="font-bold text-sm">What Is a "Diagnostic Probe"?</h3>
+            <p class="text-[var(--muted-foreground)]">A <strong>diagnostic probe</strong> is a guess you <strong>KNOW cannot win on this exact turn</strong>, played deliberately to test multiple doors at once instead of knocking on 1 door at a time (like a doctor's blood test — the test isn't the cure, it reveals the cure fast!).</p>
+          </div>
+
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-1.5">
+            <h3 class="font-bold text-sm">Corridor Example 1: <code>3B 2W</code> (10 Doors Left)</h3>
+            <p class="text-[var(--muted-foreground)]">Only 1 pair swapped in <code>P Y G R T</code>. Swapping just 1 pair (<code>P Y G T R</code>) leaves 6 doors stuck together 60% of the time (<code>{6, 3, 1}</code>). Instead, <strong>swap TWO pairs at once</strong> (e.g., <strong><code>Y P R G T</code></strong> — swapping <code>P↔Y</code> and <code>G↔R</code>):</p>
+            <ul class="list-disc pl-5 space-y-0.5 text-[var(--muted-foreground)]">
+              <li><code>3B 2W</code> → Only <strong>2</strong> doors left: <code>P↔Y</code> or <code>G↔R</code>!</li>
+              <li><code>0B 5W</code> → Only <strong>4</strong> doors left: untouched <code>T</code> is in the swap!</li>
+              <li><code>1B 4W</code> → Only <strong>4</strong> doors left: one from <code>{P,Y}</code> swapped with one from <code>{G,R}</code>!</li>
+            </ul>
+          </div>
+
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-1.5">
+            <h3 class="font-bold text-sm">Corridor Example 2: <code>4B 0W</code> (5 Doors Left)</h3>
+            <p class="text-[var(--muted-foreground)]">Dark Blue <code>B</code> replaced 1 peg of <code>P Y G R T</code>. Guessing <code>P Y G R B</code> directly only eliminates 1 door 80% of the time (0.72 bits). Playing impossible probe <strong><code>P Y R T B</code></strong> gives almost every door a unique barcode: <code>1B 3W</code> (2 doors), <code>2B 3W</code> (unique!), <code>2B 2W</code> (unique!), <code>3B 1W</code> (unique!) — <strong>1.92 bits</strong>!</p>
+          </div>
+
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-1.5">
+            <h3 class="font-bold text-sm">Dead-Color Masking ("Tape Over a Hole" 🩹)</h3>
+            <p class="text-[var(--muted-foreground)]">Even after proving a color (like <code>B</code>) is 100% OUT, putting dead <code>B</code> back into a hole acts like tape over that hole — it scores 0 Blacks and 0 Whites, silencing that slot so you cleanly measure the other 4 pegs and unlock the <code>4B 0W</code> bucket!</p>
+          </div>
+        </div>
+
+        <!-- SECTION 4: REPEATED GUESSES -->
+        <div id="gpanel-repeats" class="hidden space-y-3">
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-1.5">
+            <h3 class="font-bold text-sm">The "Wide-Beam Radar" Strategy (Repeat Guesses Toggle)</h3>
+            <p class="text-[var(--muted-foreground)]">When the <strong>secret still has NO repeats (720 codes)</strong>, but your <strong>guesses MAY repeat colors</strong>, optimal average drops from <strong>4.80 → 4.55 turns</strong> (94.6% finish in ≤ 5 turns!). Repeating a color acts as a 2-hole radar and lets you binary-search the <code>OUT</code> column!</p>
+          </div>
+
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-2">
+            <h3 class="font-bold text-sm">Best Opener: <code>P P Y Y G</code> (2.61 bits vs 2.36 bits!)</h3>
+            <ul class="list-disc pl-5 space-y-1 text-[var(--muted-foreground)]">
+              <li><strong>Exact 50/50 Split on OUT:</strong> Each color appears ≤ 1 time in the secret, so <code>B + W</code> is ALWAYS <strong>2 or 3</strong>:
+                <br/>• <strong>Total = 3 (50%):</strong> <code>P, Y, G</code> are ALL 100% IN (<code>×</code> in OUT) → missing color is in <code>{R, T, B}</code>!
+                <br/>• <strong>Total = 2 (50%):</strong> <code>R, T, B</code> are ALL 100% IN (<code>×</code> in OUT) → missing color is in <code>{P, Y, G}</code>!
+              </li>
+              <li><strong>2-Hole Position Radar:</strong> <code>P P</code> gives a Black iff <code>P</code> is in Hole 1 or 2; <code>Y Y</code> gives a Black iff <code>Y</code> is in Hole 3 or 4; <code>G</code> tests Hole 5. Getting <strong>0B</strong> instantly marks <strong>8 <code>×</code> cells</strong> on Turn 1!</li>
+            </ul>
+            <div class="overflow-x-auto pt-1">
+              <table class="w-full border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                    <th class="text-left py-1.5 pr-2">Turn 1 Reply</th>
+                    <th class="text-center py-1.5 px-2">Left</th>
+                    <th class="text-left py-1.5 px-2">Sample Turn 2</th>
+                    <th class="text-left py-1.5 pl-2">Deduction</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--border)]/60 text-[var(--muted-foreground)]">
+                  <tr><td class="py-1.5 pr-2 font-mono font-bold text-[var(--foreground)]">0B 2W</td><td class="py-1.5 px-2 text-center font-mono">168</td><td class="py-1.5 px-2 font-mono font-bold text-[var(--primary)]">R R T B Y</td><td class="py-1.5 pl-2"><code>R,T,B</code> IN + <code>P≠1,2 Y≠3,4 G≠5</code>!</td></tr>
+                  <tr><td class="py-1.5 pr-2 font-mono font-bold text-[var(--foreground)]">1B 2W</td><td class="py-1.5 px-2 text-center font-mono">144</td><td class="py-1.5 px-2 font-mono font-bold text-[var(--primary)]">P Y G R Y</td><td class="py-1.5 pl-2"><code>P,Y,G</code> IN; split <code>{R,T,B}</code> 1-vs-2.</td></tr>
+                  <tr><td class="py-1.5 pr-2 font-mono font-bold text-[var(--foreground)]">1B 1W</td><td class="py-1.5 px-2 text-center font-mono">144</td><td class="py-1.5 px-2 font-mono font-bold text-[var(--primary)]">P R Y T B</td><td class="py-1.5 pl-2"><code>R,T,B</code> IN; split <code>{P,Y,G}</code> 2-vs-1.</td></tr>
+                  <tr><td class="py-1.5 pr-2 font-mono font-bold text-[var(--foreground)]">0B 3W</td><td class="py-1.5 px-2 text-center font-mono">120</td><td class="py-1.5 px-2 font-mono font-bold text-[var(--primary)]">Y G P G R</td><td class="py-1.5 pl-2"><code>P,Y,G</code> IN + <code>P≠1,2 Y≠3,4 G≠5</code>!</td></tr>
+                  <tr><td class="py-1.5 pr-2 font-mono font-bold text-[var(--foreground)]">2B 1W / 2B 0W / 3B 0W</td><td class="py-1.5 px-2 text-center font-mono">72 / 48 / 24</td><td class="py-1.5 px-2 font-mono font-bold text-[var(--primary)]">Split OUT + Radar</td><td class="py-1.5 pl-2">Already narrowed to tiny buckets!</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] pt-1"><strong>Endgame Rule:</strong> Remember only a <strong>5-distinct-color</strong> guess can score <code>5B 0W</code> and win — switch back to distinct guesses once ≤ 6 codes remain!</p>
+          </div>
+
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-1">
+            <h3 class="font-bold text-sm">Bonus: What If the SECRET Also Allows Repeats? (7,776 Codes)</h3>
+            <p class="text-[var(--muted-foreground)]">On full-repeat rules (<code>6^5 = 7,776</code> codes, 12.92 bits), <strong><code>P P Y Y G</code></strong> is STILL the #1 entropy opener (<strong>3.445 bits</strong>!). Play in 2 phases: (1) sweep pairs like <code>P P Y Y G</code> then <code>R R T T B</code> to count how many of each color exist until counts sum to 5; (2) use any 0-count color as filler to lock positions.</p>
+          </div>
+        </div>
+
+        <!-- SECTION 5: GRADES & BENCHMARKS -->
+        <div id="gpanel-grades" class="hidden space-y-3">
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-1.5">
+            <h3 class="font-bold text-sm">How Move Grades (S · A · B · C &amp; C★) Work</h3>
+            <p class="text-[var(--muted-foreground)]">Grades judge <strong>Expected Bits BEFORE seeing the feedback</strong> (Skill vs. Luck):</p>
+            <ul class="list-disc pl-5 space-y-1 text-[var(--muted-foreground)]">
+              <li><strong class="text-[var(--success)]">S (Optimal):</strong> ≥ 98.5% of max expected bits (within 0.03b) or forced win.</li>
+              <li><strong class="text-[var(--success)]">A (Strong):</strong> ≥ 91% of max bits (within 0.18b).</li>
+              <li><strong class="text-[var(--warning)]">B (Solid):</strong> ≥ 78% of max bits (within 0.45b).</li>
+              <li><strong class="text-[var(--error)]">C (Risky):</strong> &lt; 78% of max bits — left a large worst-case bucket.</li>
+              <li><strong class="text-[var(--warning)]">B★ / C★ (Lucky Win):</strong> You cracked the code on a risky gamble (e.g. 20% win shot vs 80% slow corridor). Awesome result, risky odds!</li>
+            </ul>
+          </div>
+
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-1.5">
+            <h3 class="font-bold text-sm">Exact 720-Secret Benchmarks (5 Holes · 6 Colors)</h3>
+            <table class="w-full border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                  <th class="text-left py-1.5">Strategy</th>
+                  <th class="text-center py-1.5">Avg Turns</th>
+                  <th class="text-center py-1.5">Worst Case</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--border)]/60 text-[var(--muted-foreground)]">
+                <tr><td class="py-1.5">Random Consistent (human baseline)</td><td class="text-center font-mono">4.94</td><td class="text-center font-mono">8</td></tr>
+                <tr><td class="py-1.5">Max Entropy (Consistent Only — hits corridors)</td><td class="text-center font-mono">4.81</td><td class="text-center font-mono">8</td></tr>
+                <tr><td class="py-1.5">Knuth Minimax (No-Repeat Guesses)</td><td class="text-center font-mono">4.85</td><td class="text-center font-mono font-bold text-[var(--foreground)]">6</td></tr>
+                <tr><td class="py-1.5 font-semibold text-[var(--foreground)]">Max Entropy (No-Repeat Guesses)</td><td class="text-center font-mono font-bold text-[var(--foreground)]">4.80</td><td class="text-center font-mono font-bold text-[var(--foreground)]">6</td></tr>
+                <tr><td class="py-1.5 font-semibold text-[var(--primary)]">Max Entropy (Repeat Guesses Allowed!)</td><td class="text-center font-mono font-bold text-[var(--primary)]">4.55</td><td class="text-center font-mono font-bold text-[var(--primary)]">6</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SECTION 6: CURATED RESOURCES (Preview inside modal; dedicated resources.html page on GitHub Pages!) -->
+        <div id="gpanel-resources" class="hidden space-y-3">
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-1.5">
+            <h3 class="font-bold text-sm">⭐ Start Here (Best 4)</h3>
+            <ul class="list-disc pl-5 space-y-1 text-[var(--muted-foreground)]">
+              <li><a href="https://www.youtube.com/watch?v=v68zYyaEmEA" target="_blank" rel="noopener" class="text-[var(--link)] font-semibold hover:underline">3Blue1Brown — Solving Wordle using information theory ↗</a> (Shannon entropy intuition)</li>
+              <li><a href="https://raw.org/information-theory/mastermind/" target="_blank" rel="noopener" class="text-[var(--link)] font-semibold hover:underline">Robert Eisele — The Mathematics of Mastermind ↗</a> (Experiment design &amp; Bayes)</li>
+              <li><a href="https://www.cs.uni.edu/~wallingf/teaching/cs3530/resources/knuth-mastermind.pdf" target="_blank" rel="noopener" class="text-[var(--link)] font-semibold hover:underline">Donald Knuth (1976/77) — The Computer as Master Mind ↗</a> (Minimax &amp; impossible probes)</li>
+              <li><a href="https://arxiv.org/abs/2601.19161" target="_blank" rel="noopener" class="text-[var(--link)] font-semibold hover:underline">Subercaseaux (2026) — Price of Locality in Permutation Mastermind ↗</a> (Proves our Corridor Trap!)</li>
+            </ul>
+          </div>
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-1.5">
+            <h3 class="font-bold text-sm">✍️ Blogs, Sandboxes &amp; Forums</h3>
+            <ul class="list-disc pl-5 space-y-1 text-[var(--muted-foreground)]">
+              <li><a href="https://sbondaryev.dev/articles/mastermind-entropy" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">Solving Mastermind with Maximum Entropy ↗</a> · <a href="https://jakemarold.com/play/mastermind" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">Play &amp; Learn the Math ↗</a> · <a href="https://www.kuniga.me/blog/2018/06/04/bulls-and-cows.html" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">Bulls &amp; Cows Minimax ↗</a></li>
+              <li><a href="https://puzzling.stackexchange.com/questions/546/clever-ways-to-solve-mastermind" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">Puzzling SE: Clever ways to solve Mastermind ↗</a> · <a href="https://math.stackexchange.com/questions/1192961/knuths-mastermind-algorithm" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">Math SE: Knuth's Algorithm ↗</a></li>
+              <li><a href="https://pyvideo.org/pygotham-2018/beating-mastermind-winning-games-translating-math-to-code-and-learning-from-donald-knuth.html" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">PyGotham Talk: Learning from Donald Knuth ↗</a> · <a href="https://boardgamegeek.com/boardgame/2392/mastermind" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">BoardGameGeek Forums ↗</a></li>
+            </ul>
+          </div>
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-1.5">
+            <h3 class="font-bold text-sm">📄 Key Academic Papers (Algorithms &amp; Cognitive Science)</h3>
+            <ul class="list-disc pl-5 space-y-1 text-[var(--muted-foreground)]">
+              <li><a href="https://doi.org/10.1007/BF01917147" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">Neuwirth (1982) Entropy ↗</a> · <a href="https://doi.org/10.3233/ICG-2005-28105" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">Kooi (2005) Most Parts ↗</a> · <a href="https://arxiv.org/abs/2511.19446" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">Gür (2025) Weighted Entropy ↗</a></li>
+              <li><a href="https://arxiv.org/abs/2207.04845" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">Tanaka (1996/2022) Optimal MOO ↗</a> · <a href="https://arxiv.org/abs/2011.05921" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">Martinsson &amp; Su (2024) Linear Θ(n) Queries ↗</a></li>
+              <li><a href="https://doi.org/10.1037/0278-7393.8.5.475" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">Laughlin et al. (1982) ↗</a> · <a href="https://doi.org/10.3758/BF03202646" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">Best (1990) Human Working Memory ↗</a> · <a href="https://cogsci.mindmodeling.org/2018/papers/0527/index.html" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">Zhao et al. (2018) Epistemic Logic ↗</a></li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const COLORS = [
+    { id: 0, name: 'Pink',      short: 'P', hex: '#ec4899', text: '#ffffff', border: '#be185d' },
+    { id: 1, name: 'Yellow',    short: 'Y', hex: '#facc15', text: '#18181b', border: '#ca8a04' },
+    { id: 2, name: 'Green',     short: 'G', hex: '#22c55e', text: '#052e16', border: '#15803d' },
+    { id: 3, name: 'Red',       short: 'R', hex: '#ef4444', text: '#ffffff', border: '#b91c1c' },
+    { id: 4, name: 'Turquoise', short: 'T', hex: '#14b8a6', text: '#042f2e', border: '#0f766e' },
+    { id: 5, name: 'Dark Blue', short: 'B', hex: '#1d4ed8', text: '#ffffff', border: '#1e3a8a' },
+  ];
+  const NUM_COLORS = 6, HOLES = 5;
+
+  const ALL_NO_REPEAT = [];
+  (function gen(cur, used) {
+    if (cur.length === HOLES) { ALL_NO_REPEAT.push(cur.slice()); return; }
+    for (let c = 0; c < NUM_COLORS; c++) {
+      if (!used[c]) { used[c] = true; cur.push(c); gen(cur, used); cur.pop(); used[c] = false; }
+    }
+  })([], new Array(NUM_COLORS).fill(false));
+  const N = ALL_NO_REPEAT.length;
+
+  function scoreGeneral(guess, secret) {
+    let b = 0;
+    const gc = [0,0,0,0,0,0], sc = [0,0,0,0,0,0];
+    for (let i = 0; i < HOLES; i++) {
+      if (guess[i] === secret[i]) b++;
+      gc[guess[i]]++; sc[secret[i]]++;
+    }
+    let tot = 0;
+    for (let c = 0; c < NUM_COLORS; c++) tot += gc[c] < sc[c] ? gc[c] : sc[c];
+    return b * 10 + (tot - b);
+  }
+
+  const SCORE_MAT = new Uint8Array(N * N);
+  for (let i = 0; i < N; i++)
+    for (let j = 0; j < N; j++)
+      SCORE_MAT[i * N + j] = scoreGeneral(ALL_NO_REPEAT[i], ALL_NO_REPEAT[j]);
+
+  const ALL_WITH_REPEAT = [];
+  for (let a = 0; a < 6; a++)
+    for (let b = 0; b < 6; b++)
+      for (let c = 0; c < 6; c++)
+        for (let d = 0; d < 6; d++)
+          for (let e = 0; e < 6; e++)
+            ALL_WITH_REPEAT.push([a, b, c, d, e]);
+
+  function decodeScore(sc) { return [Math.floor(sc / 10), sc % 10]; }
+  function codeKey(arr) { return arr.join(','); }
+  const NO_REPEAT_INDEX = new Map();
+  ALL_NO_REPEAT.forEach((c, i) => NO_REPEAT_INDEX.set(codeKey(c), i));
+
+  function evaluateGuessArray(guessArr, cands) {
+    const idx = NO_REPEAT_INDEX.get(codeKey(guessArr));
+    const counts = new Map();
+    const m = cands.length;
+    if (idx !== undefined) {
+      const base = idx * N;
+      for (let k = 0; k < m; k++) {
+        const s = SCORE_MAT[base + cands[k]];
+        counts.set(s, (counts.get(s) || 0) + 1);
+      }
+    } else {
+      for (let k = 0; k < m; k++) {
+        const s = scoreGeneral(guessArr, ALL_NO_REPEAT[cands[k]]);
+        counts.set(s, (counts.get(s) || 0) + 1);
+      }
+    }
+    let entropy = 0, maxBucket = 0, expSize = 0;
+    for (const cnt of counts.values()) {
+      const p = cnt / m;
+      entropy -= p * Math.log2(p);
+      if (cnt > maxBucket) maxBucket = cnt;
+      expSize += p * cnt;
+    }
+    const isConsistent = idx !== undefined && cands.includes(idx);
+    return { guess: guessArr.slice(), entropy, maxBucket, parts: counts.size, expSize, counts, isConsistent };
+  }
+
+  function computeRecommendations(cands, allowRepeats) {
+    if (cands.length === 0) return null;
+    if (cands.length === 1) {
+      const ev = evaluateGuessArray(ALL_NO_REPEAT[cands[0]], cands);
+      return { maxEntropy: ev, minimax: ev, mostParts: ev, consistentBest: ev };
+    }
+    const cSet = new Set(cands);
+    let maxEntropy = null, minimax = null, mostParts = null, consistentBest = null;
+
+    for (let i = 0; i < N; i++) {
+      const base = i * N;
+      const counts = new Map();
+      const m = cands.length;
+      for (let k = 0; k < m; k++) {
+        const s = SCORE_MAT[base + cands[k]];
+        counts.set(s, (counts.get(s) || 0) + 1);
+      }
+      let entropy = 0, maxBucket = 0, expSize = 0;
+      for (const cnt of counts.values()) {
+        const p = cnt / m;
+        entropy -= p * Math.log2(p);
+        if (cnt > maxBucket) maxBucket = cnt;
+        expSize += p * cnt;
+      }
+      const isConsistent = cSet.has(i);
+      const ev = { guess: ALL_NO_REPEAT[i], entropy, maxBucket, parts: counts.size, expSize, counts, isConsistent };
+      if (!maxEntropy || ev.entropy > maxEntropy.entropy + 1e-9 || (Math.abs(ev.entropy - maxEntropy.entropy) < 1e-9 && ev.isConsistent && !maxEntropy.isConsistent)) maxEntropy = ev;
+      if (!minimax || ev.maxBucket < minimax.maxBucket || (ev.maxBucket === minimax.maxBucket && ev.isConsistent && !minimax.isConsistent) || (ev.maxBucket === minimax.maxBucket && ev.isConsistent === minimax.isConsistent && ev.entropy > minimax.entropy + 1e-9)) minimax = ev;
+      if (!mostParts || ev.parts > mostParts.parts || (ev.parts === mostParts.parts && ev.entropy > mostParts.entropy + 1e-9)) mostParts = ev;
+      if (isConsistent && (!consistentBest || ev.entropy > consistentBest.entropy + 1e-9)) consistentBest = ev;
+    }
+
+    if (allowRepeats) {
+      const pool = (cands.length === 720) ? [[0,0,1,1,2], [0,0,1,2,3], [0,0,0,1,2], [0,0,0,1,1]] : ALL_WITH_REPEAT;
+      const m = cands.length;
+      for (let idx = 0; idx < pool.length; idx++) {
+        const g = pool[idx];
+        if (cands.length !== 720 && new Set(g).size === 5) continue;
+        const counts = new Map();
+        for (let k = 0; k < m; k++) {
+          const s = scoreGeneral(g, ALL_NO_REPEAT[cands[k]]);
+          counts.set(s, (counts.get(s) || 0) + 1);
+        }
+        let entropy = 0, maxBucket = 0, expSize = 0;
+        for (const cnt of counts.values()) {
+          const p = cnt / m;
+          entropy -= p * Math.log2(p);
+          if (cnt > maxBucket) maxBucket = cnt;
+          expSize += p * cnt;
+        }
+        const ev = { guess: g, entropy, maxBucket, parts: counts.size, expSize, counts, isConsistent: false };
+        if (ev.entropy > maxEntropy.entropy + 1e-9) maxEntropy = ev;
+        if (ev.maxBucket < minimax.maxBucket || (ev.maxBucket === minimax.maxBucket && ev.entropy > minimax.entropy + 1e-9)) minimax = ev;
+        if (ev.parts > mostParts.parts || (ev.parts === mostParts.parts && ev.entropy > mostParts.entropy + 1e-9)) mostParts = ev;
+      }
+    }
+    return { maxEntropy, minimax, mostParts, consistentBest };
+  }
+
+  function computeMarginals(cands) {
+    const mat = Array.from({ length: 6 }, () => [0,0,0,0,0,0]);
+    const m = cands.length;
+    if (m === 0) return mat;
+    for (let k = 0; k < m; k++) {
+      const code = ALL_NO_REPEAT[cands[k]];
+      const present = [false,false,false,false,false,false];
+      for (let p = 0; p < HOLES; p++) { mat[code[p]][p]++; present[code[p]] = true; }
+      for (let c = 0; c < NUM_COLORS; c++) if (!present[c]) mat[c][5]++;
+    }
+    for (let c = 0; c < 6; c++) for (let j = 0; j < 6; j++) mat[c][j] /= m;
+    return mat;
+  }
+
+  // === STATE ===
+  const state = {
+    mode: 'play',
+    drill: 'random',
+    allowRepeatGuesses: false,
+    secretIdx: 0,
+    secretRevealed: false,
+    draft: [null, null, null, null, null],
+    selectedHole: 0,
+    mirrorB: 0,
+    mirrorW: 4,
+    history: [],
+    cands: Array.from({ length: N }, (_, i) => i),
+    recs: null,
+    marginals: null,
+    won: false,
+    contradiction: false,
+    activeTab: 'coach',
+    hintLevel: 'full',
+    showCands: false,
+    previewActive: false,
+    // Integrated 6x6 Deduction Sheet state
+    sheetOpen: true,
+    sheetBrush: 'cycle', // 'cycle' | '1' | '2' | '3' | '0'
+    sheetMarks: Array.from({ length: 6 }, () => [0,0,0,0,0,0]),
+    sheetUndo: [],
+  };
+
+  function pickSecretForDrill() {
+    if (state.drill === 'random' || state.mode === 'mirror') return Math.floor(Math.random() * N);
+    const [tb, tw] = state.drill.split('-').map(Number);
+    const target = tb * 10 + tw;
+    const pool = [];
+    for (let j = 0; j < N; j++) if (SCORE_MAT[0 * N + j] === target) pool.push(j);
+    return pool.length ? pool[Math.floor(Math.random() * pool.length)] : Math.floor(Math.random() * N);
+  }
+
+  function nextEmptyHole(fromIdx = 0) {
+    for (let offset = 0; offset < HOLES; offset++) {
+      const idx = (fromIdx + offset) % HOLES;
+      if (state.draft[idx] === null) return idx;
+    }
+    return null;
+  }
+
+  function startNewGame() {
+    state.secretIdx = pickSecretForDrill();
+    state.secretRevealed = false;
+    state.draft = [null, null, null, null, null];
+    state.selectedHole = 0;
+    state.mirrorB = 0;
+    state.mirrorW = 4;
+    state.history = [];
+    state.cands = Array.from({ length: N }, (_, i) => i);
+    state.won = false;
+    state.contradiction = false;
+    state.previewActive = false;
+    state.sheetMarks = Array.from({ length: 6 }, () => [0,0,0,0,0,0]);
+    state.sheetUndo = [];
+    document.getElementById('sheet-feedback').classList.add('hidden');
+    recomputeState();
+
+    // If a specific drill is selected in Play mode, auto-play standard Turn 1 [P Y G R T] so the user lands right in the drill!
+    if (state.mode === 'play' && state.drill !== 'random') {
+      state.draft = [0, 1, 2, 3, 4];
+      submitGuess();
+      return;
+    }
+    renderAll();
+  }
+
+  function recomputeState() {
+    state.marginals = computeMarginals(state.cands);
+    state.recs = computeRecommendations(state.cands, state.allowRepeatGuesses);
+  }
+
+  // === TRANSPARENT GRADING ENGINE (handles Lucky Wins cleanly!) ===
+  function gradeMove(userEval, recsBefore, candsBeforeCount, didWin) {
+    if (candsBeforeCount <= 1) {
+      return userEval.isConsistent
+        ? { letter: 'S', label: 'Exact Solve', color: 'var(--success)', pct: 100, optH: 0, isLuckyWin: false }
+        : { letter: 'C', label: 'Missed Win', color: 'var(--error)', pct: 0, optH: 0, isLuckyWin: false };
+    }
+    const optH = recsBefore.maxEntropy.entropy;
+    const ratio = optH > 0 ? userEval.entropy / optH : 1;
+    const pct = Math.min(100, Math.round(ratio * 100));
+    const diff = optH - userEval.entropy;
+
+    if (diff <= 0.03 || ratio >= 0.985) {
+      return { letter: 'S', label: didWin ? 'Optimal Win' : 'Optimal', color: 'var(--success)', pct, optH, isLuckyWin: false };
+    }
+    if (diff <= 0.18 || ratio >= 0.91) {
+      return { letter: 'A', label: didWin ? 'Strong Win' : 'Strong', color: 'var(--success)', pct, optH, isLuckyWin: false };
+    }
+    if (diff <= 0.45 || ratio >= 0.78) {
+      return { letter: didWin ? 'B★' : 'B', label: didWin ? 'Lucky Win (B)' : 'Solid', color: 'var(--warning)', pct, optH, isLuckyWin: didWin };
+    }
+    return { letter: didWin ? 'C★' : 'C', label: didWin ? 'Lucky Win (C)' : 'Risky / Low-Info', color: didWin ? 'var(--warning)' : 'var(--error)', pct, optH, isLuckyWin: didWin };
+  }
+
+  function generateMoveInsights(guess, b, w, userEval, recsBefore, marginalsBefore, candsBefore, candsAfter, grade) {
+    const insights = [];
+    const optH = recsBefore.maxEntropy.entropy;
+    const consH = recsBefore.consistentBest ? recsBefore.consistentBest.entropy : optH;
+    const bitsExpected = userEval.entropy;
+    const bitsActual = candsAfter.length > 0 ? Math.log2(candsBefore.length / candsAfter.length) : 0;
+
+    // 0. Dedicated Lucky Win explanation!
+    if (grade.isLuckyWin && candsBefore.length >= 3) {
+      const winOdds = (100 / candsBefore.length).toFixed(0);
+      insights.push({
+        tag: `Why ${grade.letter} Even Though You Won?`,
+        type: 'info',
+        text: `Congrats on cracking it! 🎉 Grades judge the odds BEFORE seeing the pins (Skill vs. Luck). With ${candsBefore.length} codes still alive, guessing one directly had a ${winOdds}% chance to win right away, but a ${100 - Number(winOdds)}% chance to leave up to ${userEval.maxBucket} codes behind (${bitsExpected.toFixed(2)} expected bits vs ${optH.toFixed(2)} for a safer split). Great outcome on a risky bet!`
+      });
+    }
+
+    // 1. Dead 0% placements
+    const deadPlacements = [];
+    for (let p = 0; p < HOLES; p++) {
+      if (marginalsBefore[guess[p]][p] === 0) deadPlacements.push(`${COLORS[guess[p]].name} in H${p + 1}`);
+    }
+    if (deadPlacements.length > 0 && candsBefore.length > 1) {
+      const knownOut = [];
+      for (let c = 0; c < 6; c++) if (marginalsBefore[c][5] === 1) knownOut.push(c);
+      const usedOut = guess.some(c => knownOut.includes(c));
+      if (usedOut && userEval.entropy >= consH - 0.05) {
+        insights.push({
+          tag: 'Dead-Color Masking',
+          type: 'good',
+          text: `Clever! You placed a known-OUT color (${knownOut.map(c => COLORS[c].name).join(', ')}) like tape over a hole to isolate the other 4 pegs cleanly.`
+        });
+      } else {
+        insights.push({
+          tag: 'Wasted 0% Cell',
+          type: 'warn',
+          text: `You placed ${deadPlacements.slice(0, 2).join(' and ')}${deadPlacements.length > 2 ? ` (+${deadPlacements.length - 2} more)` : ''}, which already had 0% probability! Avoid × cells on your 6×6 sheet.`
+        });
+      }
+    }
+
+    // 2. Corridor Trap check
+    if (!grade.isLuckyWin && candsBefore.length <= 20 && candsBefore.length >= 4 && optH - consH > 0.30) {
+      if (!userEval.isConsistent && optH - bitsExpected <= 0.18) {
+        insights.push({
+          tag: 'Corridor Escape!',
+          type: 'good',
+          text: `Awesome diagnostic probe! Instead of knocking on 1 door at a time (${consH.toFixed(2)}b), your impossible probe extracted ${bitsExpected.toFixed(2)} expected bits.`
+        });
+      } else if (userEval.isConsistent) {
+        insights.push({
+          tag: 'Corridor Trap',
+          type: 'warn',
+          text: `Guessing a possible winner directly capped you at ${consH.toFixed(2)} expected bits (worst bucket ${recsBefore.consistentBest.maxBucket}). A diagnostic probe could get ${optH.toFixed(2)} bits (worst bucket ${recsBefore.maxEntropy.maxBucket})!`
+        });
+      }
+    }
+
+    // 3. Omitted color check
+    const omitted = [0,1,2,3,4,5].filter(c => !guess.includes(c));
+    if (omitted.length === 1 && candsBefore.length < 720 && b < 5) {
+      const omC = omitted[0];
+      const pOut = marginalsBefore[omC][5];
+      if (pOut === 0 && userEval.entropy < optH - 0.25) {
+        insights.push({
+          tag: 'OUT-Column Tip',
+          type: 'warn',
+          text: `You left out ${COLORS[omC].name}, which was already 100% IN (× in OUT)! Leaving out an uncertain color tests who is missing.`
+        });
+      } else if (pOut > 0 && pOut < 1 && b + w === 5) {
+        insights.push({
+          tag: 'Color Set Solved!',
+          type: 'good',
+          text: `Total = 5 proves ${COLORS[omC].name} is 100% OUT! Lock ✓ in (${COLORS[omC].short}, OUT) on your 6×6 sheet.`
+        });
+      } else if (pOut > 0 && pOut < 1 && b + w === 4) {
+        insights.push({
+          tag: 'OUT-Column Update',
+          type: 'info',
+          text: `Total = 4 proves ${COLORS[omC].name} is 100% IN — mark × in (${COLORS[omC].short}, OUT) on your 6×6 sheet!`
+        });
+      }
+    }
+
+    // 4. Luck vs Skill on non-winning turns
+    if (b < 5 && candsAfter.length > 0 && candsBefore.length > 1) {
+      const luckDiff = bitsActual - bitsExpected;
+      if (luckDiff > 0.7) {
+        insights.push({
+          tag: 'Skill vs. Luck',
+          type: 'info',
+          text: `Lucky bucket! Expected ${bitsExpected.toFixed(2)} bits, actually gained ${bitsActual.toFixed(2)} bits (${candsAfter.length} left).`
+        });
+      } else if (luckDiff < -0.7) {
+        insights.push({
+          tag: 'Skill vs. Luck',
+          type: 'info',
+          text: `Unlucky draw despite solid thinking: expected ${bitsExpected.toFixed(2)} bits, hit the larger bucket (${candsAfter.length} left → ${bitsActual.toFixed(2)} actual bits).`
+        });
+      }
+    }
+
+    if (insights.length === 0 && candsBefore.length > 1) {
+      if (optH - bitsExpected <= 0.05) {
+        insights.push({
+          tag: 'Optimal Split',
+          type: 'good',
+          text: `Spot-on! Your guess balanced the feedback buckets at ${bitsExpected.toFixed(2)} expected bits (optimal: ${optH.toFixed(2)} bits).`
+        });
+      } else {
+        insights.push({
+          tag: 'Bucket Balance',
+          type: 'info',
+          text: `Your move had ${bitsExpected.toFixed(2)} expected bits (worst bucket ${userEval.maxBucket}) vs optimal ${optH.toFixed(2)} bits (worst bucket ${recsBefore.maxEntropy.maxBucket}). Check "Entropy Buckets" to see why.`
+        });
+      }
+    }
+    return { insights, bitsExpected, bitsActual };
+  }
+
+  function generateHumanAdvice() {
+    const m = state.cands.length;
+    if (state.contradiction) return `<p class="text-[var(--error)] font-medium">0 codes fit these pins! Check your physical board entries and tap <strong>Undo</strong>.</p>`;
+    if (state.won) return `<p class="text-[var(--success)] font-medium">Cracked in ${state.history.length} turn${state.history.length === 1 ? '' : 's'}! Optimal computer average is 4.80 turns (worst case 6).</p>`;
+    if (m === 1) return `<p><strong>100% Deduced!</strong> Only 1 code remains (0.00 bits). Finish locking ✓ on your 6×6 sheet and fire the winning move!</p>`;
+    if (state.history.length === 0) return `<p><strong>Turn 1 Symmetry:</strong> Any 5 distinct colors give the exact same 2.36 bits. Start with <code>P Y G R T</code> (omitting Dark Blue) to build muscle memory.</p>`;
+
+    const lines = [];
+    const last = state.history[state.history.length - 1];
+    const mar = state.marginals;
+    let knownOut = -1;
+    const possibleOut = [], locked = [];
+    for (let c = 0; c < 6; c++) {
+      if (mar[c][5] === 1) knownOut = c;
+      else if (mar[c][5] > 0) possibleOut.push(c);
+      for (let p = 0; p < 5; p++) if (mar[c][p] === 1) locked.push({ c, p });
+    }
+
+    if (state.history.length === 1) {
+      const b1 = last.b, w1 = last.w, tot = b1 + w1;
+      const om = [0,1,2,3,4,5].find(c => !last.guess.includes(c));
+      if (tot === 4) {
+        if (b1 === 0) lines.push(`<strong>0B 4W Shift Rule:</strong> Mark × on all 5 diagonal cells and (${COLORS[om].short}, OUT). Shift 4 pegs left, drop 1, add <strong>${COLORS[om].name}</strong>!`);
+        else if (b1 === 1) lines.push(`<strong>1B 3W Shift Rule:</strong> Mark × in (${COLORS[om].short}, OUT). Freeze 1 peg, drop 1, shift 3, insert <strong>${COLORS[om].name}</strong>!`);
+        else if (b1 === 2) lines.push(`<strong>2B 2W Shift Rule:</strong> Mark × in (${COLORS[om].short}, OUT). Freeze 2 pegs, drop 1, shift 2, insert <strong>${COLORS[om].name}</strong>!`);
+        else lines.push(`<strong>Corridor Trap (${b1}B ${w1}W)!</strong> Don't test 1 hole at a time — play a <strong>diagnostic probe</strong> moving 2–3 pegs to split all ${m} doors cleanly!`);
+      } else {
+        if (b1 === 0) lines.push(`<strong>0B 5W Derangement:</strong> Lock ✓ in (${COLORS[om].short}, OUT) and × all 5 tested spots. Slide all 5 pegs 1 step left (or right)!`);
+        else if (b1 <= 2) lines.push(`<strong>${b1}B ${w1}W Freeze Rule:</strong> Lock ✓ in (${COLORS[om].short}, OUT). Freeze <strong>${b1}</strong> peg${b1 > 1 ? 's' : ''} and rotate the remaining ${5 - b1}!`);
+        else lines.push(`<strong>3B 2W Corridor Trap!</strong> Lock ✓ in (${COLORS[om].short}, OUT). Only 1 pair is swapped — don't test 1 swap! Do a <strong>2-pair swap diagnostic probe</strong> (like swapping two disjoint pairs at once) to split 10 doors into {4, 4, 2}!`);
+      }
+    } else {
+      if (knownOut !== -1) lines.push(`<strong>Missing Color Found:</strong> <strong>${COLORS[knownOut].name}</strong> is 100% OUT (${m} orders left).`);
+      else lines.push(`<strong>OUT Candidates:</strong> Only <strong>${possibleOut.map(c => COLORS[c].name).join(', ')}</strong> can still be OUT — leave one of them out next!`);
+      if (locked.length) lines.push(`<strong>100% Locked:</strong> ${locked.map(x => `${COLORS[x.c].short}→H${x.p + 1}`).join(', ')}.`);
+      const optH = state.recs.maxEntropy.entropy;
+      const consH = state.recs.consistentBest ? state.recs.consistentBest.entropy : optH;
+      if (optH - consH > 0.25) lines.push(`<strong>Diagnostic Probe Spot:</strong> An impossible probe gets <strong>${optH.toFixed(2)}b</strong> vs <strong>${consH.toFixed(2)}b</strong> for the best consistent move — watch out for a Corridor Trap!`);
+      else lines.push(`<strong>Consistency Check:</strong> Pick a valid guess matching every earlier row's Black count (best consistent: <strong>${consH.toFixed(2)}b</strong>).`);
+    }
+    return lines.map(l => `<p>${l}</p>`).join('');
+  }
+
+  // === RENDER HELPERS ===
+  function pegHtml(colorId, size = 'md', extra = '') {
+    const c = COLORS[colorId];
+    const dims = size === 'sm' ? 'w-6 h-6 text-xs' : size === 'xs' ? 'w-5 h-5 text-[11px]' : 'w-10 h-10 text-sm';
+    return `<span class="inline-flex items-center justify-center rounded-full font-bold peg-3d select-none shrink-0 ${dims} ${extra}" style="background:${c.hex}; color:${c.text}; border: 2px solid ${c.border};" title="${c.name}">${c.short}</span>`;
+  }
+  function codeStripHtml(arr, size = 'sm') {
+    return `<div class="inline-flex items-center gap-1">${arr.map(c => pegHtml(c, size)).join('')}</div>`;
+  }
+  function feedbackPinsHtml(b, w) {
+    let html = '<div class="feedback-tray inline-flex items-center gap-1 px-1.5 py-1 rounded-md">';
+    for (let i = 0; i < b; i++) html += '<span class="w-3.5 h-3.5 rounded-full feedback-black" title="Black: exact"></span>';
+    for (let i = 0; i < w; i++) html += '<span class="w-3.5 h-3.5 rounded-full feedback-white" title="White: wrong spot"></span>';
+    for (let i = b + w; i < 5; i++) html += '<span class="w-3.5 h-3.5 rounded-full feedback-empty"></span>';
+    html += '</div>';
+    return html;
+  }
+
+  // === RENDER FUNCTIONS ===
+  function renderTopStats() {
+    const m = state.cands.length;
+    document.getElementById('stat-remaining').textContent = m;
+    const bits = m > 0 ? Math.log2(m) : 0;
+    document.getElementById('stat-bits').textContent = bits.toFixed(2);
+    document.getElementById('bits-bar').style.width = `${(bits / Math.log2(720)) * 100}%`;
+
+    const gradeEl = document.getElementById('stat-grade');
+    const gradeSub = document.getElementById('stat-grade-sub');
+    if (state.history.length === 0) {
+      gradeEl.textContent = '—'; gradeEl.style.color = ''; gradeSub.textContent = 'Make Turn 1';
+    } else {
+      const last = state.history[state.history.length - 1];
+      gradeEl.textContent = last.grade.letter;
+      gradeEl.style.color = last.grade.color;
+      gradeSub.textContent = `${last.grade.label} (${last.grade.pct}%)`;
+    }
+
+    const mar = state.marginals;
+    const possOut = [];
+    let outH = 0;
+    for (let c = 0; c < 6; c++) {
+      if (mar[c][5] > 0) { possOut.push({ c, p: mar[c][5] }); outH -= mar[c][5] * Math.log2(mar[c][5]); }
+    }
+    const missEl = document.getElementById('stat-missing');
+    const missSub = document.getElementById('stat-missing-sub');
+    if (m === 0) { missEl.textContent = 'Contradiction!'; missSub.textContent = 'Check pins'; }
+    else if (possOut.length === 1) {
+      missEl.innerHTML = `${pegHtml(possOut[0].c, 'xs', 'mr-1 align-middle')} ${COLORS[possOut[0].c].name} is OUT`;
+      missSub.textContent = '0.00b · Pure 5-peg order!';
+    } else {
+      missEl.textContent = `${possOut.length} left (${possOut.map(x => COLORS[x.c].short).join(' ')})`;
+      missSub.textContent = `${outH.toFixed(2)} bits color-set`;
+    }
+  }
+
+  function renderBoard() {
+    const isMirror = state.mode === 'mirror';
+    document.getElementById('mode-play').className = `px-2.5 py-1.5 rounded-md font-medium transition ${!isMirror ? 'tab-active' : 'text-[var(--muted-foreground)]'}`;
+    document.getElementById('mode-mirror').className = `px-2.5 py-1.5 rounded-md font-medium transition ${isMirror ? 'tab-active' : 'text-[var(--muted-foreground)]'}`;
+    document.getElementById('board-title').textContent = isMirror ? 'Mirror Physical Board (↑ Bottom to Top)' : 'Your Physical Board (↑ Bottom to Top)';
+    document.getElementById('btn-reveal-secret').classList.toggle('hidden', isMirror);
+    document.getElementById('drill-mode').classList.toggle('hidden', isMirror);
+    document.getElementById('mirror-feedback-panel').classList.toggle('hidden', !isMirror || state.won || state.contradiction);
+    document.getElementById('btn-undo-turn').disabled = state.history.length === 0;
+
+    const secretBanner = document.getElementById('secret-banner');
+    if (!isMirror && (state.secretRevealed || state.won)) {
+      secretBanner.classList.remove('hidden');
+      document.getElementById('secret-pegs').innerHTML = codeStripHtml(ALL_NO_REPEAT[state.secretIdx], 'sm');
+    } else secretBanner.classList.add('hidden');
+
+    const alertBox = document.getElementById('alert-box');
+    if (state.contradiction) {
+      alertBox.className = 'rounded-lg p-3 text-xs border border-[var(--error)] bg-[var(--error)]/10 text-[var(--error)]';
+      alertBox.innerHTML = '<strong>Contradiction!</strong> Zero codes match these Black/White counts. Check your pins and tap <strong>Undo</strong>.';
+      alertBox.classList.remove('hidden');
+    } else if (state.won) {
+      alertBox.className = 'rounded-lg p-3 text-xs border border-[var(--success)] bg-[var(--success)]/10 text-[var(--success)]';
+      alertBox.innerHTML = `<strong>Solved in ${state.history.length} turn${state.history.length === 1 ? '' : 's'}!</strong> Optimal info-theory avg is <strong>4.80</strong> (worst case 6).`;
+      alertBox.classList.remove('hidden');
+    } else alertBox.classList.add('hidden');
+
+    document.getElementById('active-turn-card').classList.toggle('hidden', state.won || state.contradiction);
+    document.getElementById('turn-label').textContent = `Turn ${state.history.length + 1} · Place 5 Pegs`;
+
+    // Draft holes (Tap any empty hole to target it directly; tap a filled hole to clear & target it!)
+    const holesEl = document.getElementById('draft-holes');
+    holesEl.innerHTML = state.draft.map((cid, pos) => {
+      const isSelected = (state.selectedHole === pos);
+      if (cid === null) {
+        const selCls = isSelected
+          ? 'border-solid border-[var(--primary)] ring-2 ring-[var(--primary)]/45 text-[var(--primary)] font-bold scale-105'
+          : 'border-dashed border-[var(--border)] text-[var(--muted-foreground)] hover:border-[var(--primary)]';
+        return `<button data-hole="${pos}" class="w-10 h-10 rounded-full border-2 hole-empty flex items-center justify-center text-xs font-mono transition ${selCls}" title="Hole ${pos + 1}${isSelected ? ' (selected — tap a color!)' : ' (tap to target this hole)'}">${pos + 1}</button>`;
+      }
+      const c = COLORS[cid];
+      return `<button data-hole="${pos}" class="peg-btn w-10 h-10 rounded-full font-bold text-sm peg-3d flex items-center justify-center" style="background:${c.hex}; color:${c.text}; border: 2px solid ${c.border};" title="Hole ${pos + 1}: ${c.name} (tap to clear & replace)">${c.short}</button>`;
+    }).join('');
+    holesEl.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pos = Number(btn.dataset.hole);
+        if (state.draft[pos] !== null) state.draft[pos] = null;
+        state.selectedHole = pos;
+        state.previewActive = false;
+        renderBoard();
+      });
+    });
+
+    // Color tray
+    const trayEl = document.getElementById('color-tray');
+    const usedSet = new Set(state.draft.filter(x => x !== null));
+    const isFull = state.draft.every(x => x !== null);
+    trayEl.innerHTML = COLORS.map(c => {
+      const disabled = isFull || (!state.allowRepeatGuesses && usedSet.has(c.id));
+      return `
+        <button data-color="${c.id}" ${disabled ? 'disabled' : ''} class="peg-btn flex flex-col items-center gap-1 py-2 px-1 rounded-lg border border-[var(--border)] bg-[var(--card)] ${disabled ? 'opacity-35 cursor-not-allowed' : 'hover:border-[var(--primary)] cursor-pointer'}">
+          <span class="w-8 h-8 rounded-full peg-3d flex items-center justify-center text-xs font-bold" style="background:${c.hex}; color:${c.text}; border: 2px solid ${c.border};">${c.short}</span>
+          <span class="text-xs truncate max-w-full">${c.name.split(' ')[0]}</span>
+        </button>
+      `;
+    }).join('');
+    trayEl.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => placeColor(Number(btn.dataset.color))));
+
+    const omEl = document.getElementById('omitted-indicator');
+    const consEl = document.getElementById('draft-consistency');
+    if (isFull) {
+      const omitted = [0,1,2,3,4,5].filter(c => !state.draft.includes(c));
+      omEl.textContent = omitted.length === 1 ? `Omits: ${COLORS[omitted[0]].name}` : `Repeats (${omitted.length} omitted)`;
+      const idx = NO_REPEAT_INDEX.get(codeKey(state.draft));
+      const isCons = idx !== undefined && state.cands.includes(idx);
+      consEl.innerHTML = isCons ? `<span class="text-[var(--success)] font-semibold">Consistent ✓</span>` : `<span class="text-[var(--warning)] font-semibold">Probe</span>`;
+    } else {
+      omEl.textContent = `${state.draft.filter(x => x !== null).length}/5 placed`;
+      consEl.textContent = '';
+    }
+
+    document.getElementById('mirror-b').textContent = state.mirrorB;
+    document.getElementById('mirror-w').textContent = state.mirrorW;
+    const mirrorValid = (state.mirrorB + state.mirrorW <= 5) && !(state.mirrorB === 4 && state.mirrorW === 1);
+    document.getElementById('btn-submit').disabled = !isFull || (isMirror && !mirrorValid);
+    document.getElementById('btn-peek-move').disabled = !isFull;
+
+    const applyBtn = document.getElementById('btn-apply-coach');
+    applyBtn.classList.toggle('hidden', !(state.hintLevel === 'full' && state.recs && !state.won && !state.contradiction));
+
+    const prevBox = document.getElementById('draft-preview-box');
+    if (state.previewActive && isFull && state.recs) {
+      const ev = evaluateGuessArray(state.draft, state.cands);
+      const opt = state.recs.maxEntropy;
+      const gPreview = gradeMove(ev, state.recs, state.cands.length, false);
+      prevBox.classList.remove('hidden');
+      prevBox.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="font-semibold">Draft Preview → Grade <span class="font-mono" style="color:${gPreview.color}">${gPreview.letter} (${gPreview.pct}%)</span></span>
+          <span class="font-mono text-[var(--muted-foreground)]">${ev.entropy.toFixed(2)}b / ${opt.entropy.toFixed(2)}b</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 font-mono">
+          <div>Exp: <strong>${ev.entropy.toFixed(2)}b</strong></div>
+          <div>Worst: <strong>${ev.maxBucket}</strong> (${state.recs.minimax.maxBucket})</div>
+          <div>Buckets: <strong>${ev.parts}</strong> (${state.recs.mostParts.parts})</div>
+        </div>
+      `;
+    } else prevBox.classList.add('hidden');
+
+    // Bottom-to-Top History Rows (B/W on LEFT!)
+    const histEl = document.getElementById('history-list');
+    if (state.history.length === 0) {
+      histEl.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] text-center py-3 border border-dashed border-[var(--border)] rounded-lg">Turn #1 starts at the bottom and climbs upward toward the secret!</div>`;
+    } else {
+      const headerHtml = `
+        <div class="flex items-center justify-between px-2 text-xs text-[var(--muted-foreground)] font-medium">
+          <div class="flex items-center gap-3">
+            <span class="w-[104px]">Pins (B · W)</span>
+            <span>Plays (↑ bottom to top)</span>
+          </div>
+          <span>Grade</span>
+        </div>
+      `;
+      const rows = [];
+      for (let idx = state.history.length - 1; idx >= 0; idx--) {
+        const h = state.history[idx];
+        const gain = h.candsAfter.length > 0 ? Math.log2(h.candsBefore.length / h.candsAfter.length).toFixed(2) : '—';
+        rows.push(`
+          <div class="flex items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="flex flex-col items-start gap-0.5 pr-2 border-r border-[var(--border)] shrink-0">
+                ${feedbackPinsHtml(h.b, h.w)}
+                <span class="text-xs font-mono font-semibold tabular-nums">${h.b}B · ${h.w}W</span>
+              </div>
+              <span class="text-xs font-mono text-[var(--muted-foreground)] shrink-0">#${idx + 1}</span>
+              ${codeStripHtml(h.guess, 'sm')}
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-right text-xs font-mono text-[var(--muted-foreground)] hidden sm:block">
+                <div>${h.candsAfter.length} left</div>
+                <div>−${gain}b</div>
+              </div>
+              <button data-grade-click class="min-w-[28px] h-7 px-1 rounded-md text-xs font-bold font-mono flex items-center justify-center border border-[var(--border)] hover:bg-[var(--secondary)]" style="color:${h.grade.color}" title="${h.grade.label}: ${h.userEval.entropy.toFixed(2)}b / ${h.grade.optH.toFixed(2)}b (${h.grade.pct}%). Click to see grading guide.">${h.grade.letter}</button>
+            </div>
+          </div>
+        `);
+      }
+      histEl.innerHTML = headerHtml + rows.join('');
+      histEl.querySelectorAll('[data-grade-click]').forEach(btn => {
+        btn.addEventListener('click', openGradeGuide);
+      });
+    }
+  }
+
+  // === INTEGRATED 6x6 DEDUCTION SHEET ===
+  function applySheetMark(r, c, newVal) {
+    state.sheetUndo.push(state.sheetMarks.map(row => row.slice()));
+    if (state.sheetUndo.length > 60) state.sheetUndo.shift();
+    state.sheetMarks[r][c] = newVal;
+    const autoS = document.getElementById('sheet-auto-sudoku')?.checked;
+    if (newVal === 2 && autoS) {
+      for (let k = 0; k < 6; k++) {
+        if (k !== c && state.sheetMarks[r][k] !== 2) state.sheetMarks[r][k] = 1;
+        if (k !== r && state.sheetMarks[k][c] !== 2) state.sheetMarks[k][c] = 1;
+      }
+    }
+    renderDeductionSheet();
+  }
+
+  function renderDeductionSheet() {
+    document.getElementById('sheet-body').classList.toggle('hidden', !state.sheetOpen);
+    document.getElementById('btn-toggle-sheet').textContent = state.sheetOpen ? 'Hide' : 'Show';
+    document.getElementById('btn-sheet-undo').disabled = state.sheetUndo.length === 0;
+
+    document.querySelectorAll('.brush-btn').forEach(btn => {
+      const active = btn.dataset.brush === state.sheetBrush;
+      btn.classList.toggle('tab-active', active);
+    });
+
+    const colLocked = Array(6).fill(-1);
+    for (let j = 0; j < 6; j++)
+      for (let i = 0; i < 6; i++)
+        if (state.sheetMarks[i][j] === 2) colLocked[j] = i;
+
+    const headers = ['H1', 'H2', 'H3', 'H4', 'H5', 'OUT'];
+    let html = `
+      <thead>
+        <tr class="border-b border-[var(--border)]">
+          <th class="text-left py-1.5 px-1.5 font-semibold text-[var(--muted-foreground)]">Color</th>
+          ${headers.map((h, j) => {
+            const sep = j === 5 ? 'border-l-2 border-[var(--border)]' : '';
+            const cls = colLocked[j] !== -1 ? 'text-[var(--success)] font-bold' : 'text-[var(--muted-foreground)]';
+            return `<th class="text-center py-1.5 px-1 font-mono ${sep} ${cls}">${h}${colLocked[j] !== -1 ? '✓' : ''}</th>`;
+          }).join('')}
+        </tr>
+      </thead>
+      <tbody>
+    `;
+
+    for (let r = 0; r < 6; r++) {
+      const rowSolved = state.sheetMarks[r].includes(2);
+      html += `<tr class="border-b border-[var(--border)]/60">`;
+      html += `<td class="py-1 px-1.5 whitespace-nowrap"><div class="flex items-center gap-1.5">${pegHtml(r, 'xs')}<span class="font-medium ${rowSolved ? 'text-[var(--success)]' : ''}">${COLORS[r].name.split(' ')[0]}</span></div></td>`;
+      for (let c = 0; c < 6; c++) {
+        const val = state.sheetMarks[r][c];
+        const sep = c === 5 ? 'border-l-2 border-[var(--border)]' : '';
+        let forced = false;
+        if (val !== 1 && val !== 2) {
+          let rx = 0, rc = 0, cx = 0, cc = 0;
+          for (let k = 0; k < 6; k++) {
+            if (state.sheetMarks[r][k] === 1) rx++;
+            if (state.sheetMarks[r][k] === 2) rc++;
+            if (state.sheetMarks[k][c] === 1) cx++;
+            if (state.sheetMarks[k][c] === 2) cc++;
+          }
+          if ((rc === 0 && rx === 5) || (cc === 0 && cx === 5)) forced = true;
+        }
+        let sym = '·', cls = 'text-[var(--muted-foreground)]/40 hover:bg-[var(--secondary)]', bg = '';
+        if (val === 1) { sym = '×'; cls = 'text-[var(--error)] font-bold text-sm'; bg = 'background: color-mix(in srgb, var(--error) 12%, transparent);'; }
+        else if (val === 2) { sym = '✓'; cls = 'text-[var(--success)] font-bold text-sm'; bg = 'background: color-mix(in srgb, var(--success) 22%, transparent);'; }
+        else if (val === 3) { sym = '★'; cls = 'text-[var(--warning)] font-bold text-sm'; bg = 'background: color-mix(in srgb, var(--warning) 18%, transparent);'; }
+
+        html += `
+          <td class="p-0.5 text-center ${sep}">
+            <button data-sc="${r},${c}" class="w-full h-9 rounded-md font-mono flex items-center justify-center cursor-pointer transition ${cls} ${forced ? 'forced-cell' : ''}" style="${bg}">${sym}</button>
+          </td>
+        `;
+      }
+      html += `</tr>`;
+    }
+    html += `</tbody>`;
+    const table = document.getElementById('deduction-table');
+    table.innerHTML = html;
+
+    table.querySelectorAll('[data-sc]').forEach(btn => {
+      const [r, c] = btn.dataset.sc.split(',').map(Number);
+      btn.addEventListener('click', () => {
+        if (state.sheetBrush === 'cycle') {
+          applySheetMark(r, c, (state.sheetMarks[r][c] + 1) % 4);
+        } else {
+          const target = Number(state.sheetBrush);
+          applySheetMark(r, c, state.sheetMarks[r][c] === target ? 0 : target);
+        }
+      });
+      btn.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        applySheetMark(r, c, state.sheetMarks[r][c] === 2 ? 0 : 2);
+      });
+    });
+
+    // Live Assembled Code Preview
+    const prevEl = document.getElementById('sheet-code-preview');
+    let pHtml = `<span class="text-[var(--muted-foreground)] font-medium mr-1">Deduced:</span>`;
+    let filledHoles = 0;
+    for (let j = 0; j < 5; j++) {
+      if (colLocked[j] !== -1) { pHtml += pegHtml(colLocked[j], 'xs'); filledHoles++; }
+      else pHtml += `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full border border-dashed border-[var(--border)] text-[var(--muted-foreground)] font-mono">${j + 1}</span>`;
+    }
+    pHtml += `<span class="mx-1 text-[var(--muted-foreground)]">|</span><span class="text-[var(--muted-foreground)]">OUT:</span>`;
+    pHtml += colLocked[5] !== -1 ? pegHtml(colLocked[5], 'xs') : `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full border border-dashed border-[var(--border)] text-[var(--muted-foreground)] font-mono">?</span>`;
+    prevEl.innerHTML = pHtml;
+
+    const loadBtn = document.getElementById('btn-load-from-sheet');
+    loadBtn.classList.toggle('hidden', filledHoles === 0 || state.won || state.contradiction);
+  }
+
+  function renderCoachPanel() {
+    document.getElementById('coach-state-tag').textContent = `${state.cands.length} codes · ${(state.cands.length > 0 ? Math.log2(state.cands.length) : 0).toFixed(2)} bits`;
+
+    const lastBox = document.getElementById('coach-last-move');
+    if (state.history.length === 0) {
+      lastBox.innerHTML = `
+        <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Ready to Play!</div>
+        <p class="text-xs sm:text-sm leading-relaxed">
+          Place any <strong>5 distinct colors</strong> on Turn 1. By symmetry (<em>S</em><sub>6</sub>), every distinct opening gives <strong>2.36 expected bits</strong> (Grade <strong>S</strong>). Use your <strong>6×6 Deduction Sheet</strong> right above as clues come in!
+        </p>
+      `;
+    } else {
+      const last = state.history[state.history.length - 1];
+      const tagColor = (t) => t === 'good' ? 'text-[var(--success)] border-[var(--success)]/40 bg-[var(--success)]/10'
+        : t === 'warn' ? 'text-[var(--warning)] border-[var(--warning)]/40 bg-[var(--warning)]/10'
+        : 'text-[var(--primary)] border-[var(--primary)]/40 bg-[var(--primary)]/10';
+      const optStr = last.candsBefore.length > 1 ? `Your move: ${last.bitsExpected.toFixed(2)}b vs Optimal: ${last.grade.optH.toFixed(2)}b (${last.grade.pct}%)` : `Exact forced win!`;
+
+      lastBox.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Turn ${state.history.length} Review</span>
+            <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-md border border-[var(--border)]" style="color:${last.grade.color}">Grade ${last.grade.letter} · ${last.grade.label}</span>
+          </div>
+          <span class="text-xs font-mono text-[var(--muted-foreground)]">${last.candsBefore.length} → ${last.candsAfter.length} codes</span>
+        </div>
+        <div class="text-xs font-mono text-[var(--muted-foreground)]">${optStr} · Actual info gained: ${last.bitsActual.toFixed(2)}b</div>
+        <div class="space-y-2 pt-1">
+          ${last.insights.map(ins => `
+            <div class="rounded-lg border p-2.5 text-xs leading-relaxed ${tagColor(ins.type)}">
+              <strong class="uppercase tracking-wide mr-1">[${ins.tag}]</strong>
+              <span class="text-[var(--foreground)]">${ins.text}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    document.getElementById('human-reasoning-text').innerHTML = generateHumanAdvice();
+
+    const grid = document.getElementById('thinking-styles-grid');
+    if (!state.recs || state.won || state.contradiction) {
+      grid.innerHTML = `<div class="col-span-full text-xs text-[var(--muted-foreground)] p-3 rounded-lg border border-[var(--border)] bg-[var(--background)]">Game finished or needs Undo. Start a New Game to compare strategies!</div>`;
+    } else {
+      const cards = [
+        { title: 'Information Theory (Max Entropy)', sub: 'Fastest average (4.80 turns)', ev: state.recs.maxEntropy, badge: `${state.recs.maxEntropy.entropy.toFixed(2)}b` },
+        { title: 'Game Theory (Knuth Minimax)', sub: 'Smallest worst case (≤ 6 turns)', ev: state.recs.minimax, badge: `Max: ${state.recs.minimax.maxBucket}` },
+        { title: 'Best Consistent (Can Win Now)', sub: 'Fits every previous clue', ev: state.recs.consistentBest, badge: state.recs.consistentBest ? `${state.recs.consistentBest.entropy.toFixed(2)}b` : '—' },
+        { title: 'Most Parts (Kooi)', sub: 'Most distinct feedback buckets', ev: state.recs.mostParts, badge: `${state.recs.mostParts.parts} buckets` },
+      ];
+      const showCode = state.hintLevel === 'full';
+      grid.innerHTML = cards.map(card => {
+        if (!card.ev) return '';
+        return `
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-bold">${card.title}</span>
+                <span class="text-xs font-mono font-semibold text-[var(--primary)]">${card.badge}</span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${card.sub}</p>
+            </div>
+            <div class="flex items-center justify-between pt-1 border-t border-[var(--border)]">
+              ${showCode ? codeStripHtml(card.ev.guess, 'xs') : `<span class="text-xs italic text-[var(--muted-foreground)]">Hidden (Hints Only)</span>`}
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-mono text-[var(--muted-foreground)]">${card.ev.isConsistent ? 'Cons' : 'Probe'}</span>
+                ${showCode ? `<button data-load-code="${card.ev.guess.join(',')}" class="text-xs px-2 py-0.5 rounded border border-[var(--border)] hover:bg-[var(--secondary)]">Load</button>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      grid.querySelectorAll('[data-load-code]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.draft = btn.dataset.loadCode.split(',').map(Number);
+          state.previewActive = true;
+          renderBoard();
+        });
+      });
+    }
+  }
+
+  function renderBayesTable() {
+    const mar = state.marginals;
+    let html = `
+      <thead>
+        <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+          <th class="text-left py-2 px-2">Color</th>
+          <th class="text-center py-2 px-1 font-mono">H1</th>
+          <th class="text-center py-2 px-1 font-mono">H2</th>
+          <th class="text-center py-2 px-1 font-mono">H3</th>
+          <th class="text-center py-2 px-1 font-mono">H4</th>
+          <th class="text-center py-2 px-1 font-mono">H5</th>
+          <th class="text-center py-2 px-2 font-mono border-l-2 border-[var(--border)]">OUT</th>
+        </tr>
+      </thead>
+      <tbody>
+    `;
+    for (let c = 0; c < 6; c++) {
+      html += `<tr class="border-b border-[var(--border)]/60">`;
+      html += `<td class="py-1.5 px-2 whitespace-nowrap"><div class="flex items-center gap-1.5">${pegHtml(c, 'xs')}<span class="font-medium">${COLORS[c].name}</span></div></td>`;
+      for (let j = 0; j < 6; j++) {
+        const sep = j === 5 ? 'border-l-2 border-[var(--border)]' : '';
+        const p = mar[c][j];
+        let text = `${(p * 100).toFixed(p === 0 || p === 1 ? 0 : 1)}%`, bg = '', cls = 'font-mono tabular-nums';
+        if (p === 0) { text = '×'; cls = 'font-mono text-[var(--muted-foreground)] opacity-45'; }
+        else if (p > 0.9999) { text = '✓ 100%'; bg = 'background: color-mix(in srgb, var(--success) 25%, transparent);'; cls = 'font-mono font-bold text-[var(--success)]'; }
+        else bg = `background: color-mix(in srgb, var(--primary) ${Math.round(Math.min(55, 8 + p * 55))}%, transparent);`;
+        html += `<td class="text-center py-2 px-1 ${sep} ${cls}" style="${bg}">${text}</td>`;
+      }
+      html += `</tr>`;
+    }
+    html += `</tbody>`;
+    document.getElementById('bayes-table').innerHTML = html;
+  }
+
+  function renderPartitions() {
+    const container = document.getElementById('partition-compare');
+    const renderHist = (title, sub, ev, total) => {
+      const entries = Array.from(ev.counts.entries()).sort((a, b) => b[1] - a[1]);
+      return `
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3.5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div><div class="text-xs font-bold">${title}</div><div class="text-xs text-[var(--muted-foreground)]">${sub}</div></div>
+            <div class="flex items-center gap-2">${state.hintLevel === 'full' ? codeStripHtml(ev.guess, 'xs') : ''}<span class="text-xs font-mono font-bold text-[var(--primary)]">${ev.entropy.toFixed(2)}b</span></div>
+          </div>
+          <div class="space-y-1">
+            ${entries.map(([sc, cnt]) => {
+              const [b, w] = decodeScore(sc);
+              return `<div class="flex items-center gap-2 text-xs font-mono"><span class="w-12 shrink-0 text-[var(--muted-foreground)]">${b}B ${w}W</span><div class="flex-1 h-4 bg-[var(--card)] rounded overflow-hidden border border-[var(--border)]/50"><div class="h-full bg-[var(--primary)]/75" style="width:${Math.max(2, cnt / ev.maxBucket * 100)}%"></div></div><span class="w-20 text-right tabular-nums">${cnt} (${(cnt / total * 100).toFixed(0)}%)</span></div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    };
+    const blocks = [];
+    if (state.history.length > 0) {
+      const last = state.history[state.history.length - 1];
+      blocks.push(renderHist(`Your Turn ${state.history.length} Guess`, `${last.candsBefore.length} codes → ${last.userEval.parts} buckets (max ${last.userEval.maxBucket})`, last.userEval, last.candsBefore.length));
+      blocks.push(renderHist(`Optimal Turn ${state.history.length} Move`, `${last.candsBefore.length} codes → ${last.recsBefore.maxEntropy.parts} buckets (max ${last.recsBefore.maxEntropy.maxBucket})`, last.recsBefore.maxEntropy, last.candsBefore.length));
+    } else if (state.recs) {
+      blocks.push(renderHist('Turn 1 Partition', `720 codes → ${state.recs.maxEntropy.parts} buckets (max ${state.recs.maxEntropy.maxBucket})`, state.recs.maxEntropy, 720));
+    }
+    container.innerHTML = blocks.join('');
+  }
+
+  function renderEndgame() {
+    const pts = [{ t: 0, bits: Math.log2(720) }];
+    state.history.forEach((h, i) => pts.push({ t: i + 1, bits: h.candsAfter.length > 0 ? Math.log2(h.candsAfter.length) : 0 }));
+    const W = 480, H = 160, pL = 34, pR = 16, pT = 16, pB = 26, maxT = Math.max(6, pts.length);
+    const xOf = t => pL + (t / maxT) * (W - pL - pR);
+    const yOf = b => pT + (1 - b / 10) * (H - pT - pB);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" style="min-width:280px">`;
+    for (let b = 0; b <= 10; b += 2) {
+      const y = yOf(b);
+      svg += `<line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 3" /><text x="${pL - 6}" y="${y + 4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">${b}</text>`;
+    }
+    for (let t = 0; t <= maxT; t++) svg += `<text x="${xOf(t)}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">T${t}</text>`;
+    svg += `<line x1="${xOf(0)}" y1="${yOf(9.49)}" x2="${xOf(4.8)}" y2="${yOf(0)}" stroke="var(--muted-foreground)" stroke-opacity="0.35" stroke-dasharray="5 4" stroke-width="1.5" />`;
+    svg += `<path d="${pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xOf(p.t).toFixed(1)} ${yOf(p.bits).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" />`;
+    pts.forEach(p => { svg += `<circle cx="${xOf(p.t)}" cy="${yOf(p.bits)}" r="4" fill="var(--primary)" /><text x="${xOf(p.t)}" y="${Math.max(12, yOf(p.bits) - 8)}" text-anchor="middle" font-size="12" fill="var(--foreground)">${p.bits.toFixed(1)}b</text>`; });
+    svg += `</svg>`;
+    document.getElementById('bits-chart').innerHTML = svg;
+
+    document.getElementById('cand-count-label').textContent = state.cands.length;
+    const box = document.getElementById('candidates-container');
+    if (!state.showCands) box.innerHTML = `Hidden so you can deduce yourself. Toggle above to view the ${state.cands.length} surviving codes.`;
+    else if (state.cands.length === 0) box.innerHTML = `<span class="text-[var(--error)]">0 surviving codes.</span>`;
+    else {
+      const slice = state.cands.slice(0, 60);
+      box.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${slice.map(idx => `<div class="flex items-center justify-center p-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)]">${codeStripHtml(ALL_NO_REPEAT[idx], 'xs')}</div>`).join('')}</div>${state.cands.length > 60 ? `<div class="text-center mt-2">Showing first 60 of ${state.cands.length}.</div>` : ''}`;
+    }
+  }
+
+  function renderTabs() {
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      const active = btn.dataset.tab === state.activeTab;
+      btn.className = `tab-btn px-3 py-1.5 rounded-lg font-medium transition ${active ? 'tab-active' : 'text-[var(--muted-foreground)] hover:bg-[var(--secondary)]'}`;
+    });
+    ['coach', 'bayes', 'partitions', 'endgame'].forEach(t => document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== state.activeTab));
+  }
+
+  function renderAll() {
+    renderTopStats();
+    renderBoard();
+    renderDeductionSheet();
+    renderTabs();
+    renderCoachPanel();
+    renderBayesTable();
+    renderPartitions();
+    renderEndgame();
+  }
+
+  function openGradeGuide() {
+    state.activeTab = 'coach';
+    renderTabs();
+    const det = document.getElementById('grade-guide-details');
+    det.open = true;
+    det.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // === ACTIONS ===
+  function placeColor(colorId) {
+    if (state.won || state.contradiction) return;
+    if (!state.allowRepeatGuesses && state.draft.includes(colorId)) return;
+    let target = state.selectedHole;
+    if (target === null || state.draft[target] !== null) {
+      target = nextEmptyHole(target === null ? 0 : target);
+    }
+    if (target === null) return;
+    state.draft[target] = colorId;
+    state.selectedHole = nextEmptyHole((target + 1) % HOLES);
+    state.previewActive = false;
+    renderBoard();
+  }
+
+  function submitGuess() {
+    if (state.draft.some(x => x === null)) return;
+    const guess = state.draft.slice();
+    const candsBefore = state.cands.slice();
+    const recsBefore = state.recs;
+    const marginalsBefore = state.marginals;
+    const userEval = evaluateGuessArray(guess, candsBefore);
+
+    let b, w;
+    if (state.mode === 'play') [b, w] = decodeScore(scoreGeneral(guess, ALL_NO_REPEAT[state.secretIdx]));
+    else { b = state.mirrorB; w = state.mirrorW; }
+
+    const target = b * 10 + w;
+    const candsAfter = candsBefore.filter(idx => scoreGeneral(guess, ALL_NO_REPEAT[idx]) === target);
+    const grade = gradeMove(userEval, recsBefore, candsBefore.length, b === 5);
+    const { insights, bitsExpected, bitsActual } = generateMoveInsights(guess, b, w, userEval, recsBefore, marginalsBefore, candsBefore, candsAfter, grade);
+
+    state.history.push({ guess, b, w, candsBefore, candsAfter, userEval, recsBefore, marginalsBefore, grade, insights, bitsExpected, bitsActual });
+    state.cands = candsAfter;
+    state.draft = [null, null, null, null, null];
+    state.selectedHole = 0;
+    state.previewActive = false;
+    state.won = (b === 5);
+    state.contradiction = (b < 5 && candsAfter.length === 0);
+    recomputeState();
+    renderAll();
+  }
+
+  function undoTurn() {
+    if (state.history.length === 0) return;
+    const prev = state.history.pop();
+    state.cands = prev.candsBefore;
+    state.draft = prev.guess.slice();
+    state.selectedHole = nextEmptyHole(0);
+    state.won = false;
+    state.contradiction = false;
+    state.previewActive = false;
+    recomputeState();
+    renderAll();
+  }
+
+  // === EVENTS ===
+  document.getElementById('mode-play').addEventListener('click', () => { if (state.mode !== 'play') { state.mode = 'play'; startNewGame(); } });
+  document.getElementById('mode-mirror').addEventListener('click', () => { if (state.mode !== 'mirror') { state.mode = 'mirror'; startNewGame(); } });
+  document.getElementById('drill-mode').addEventListener('change', (e) => { state.drill = e.target.value; startNewGame(); });
+  document.getElementById('allow-repeat-guesses').addEventListener('change', (e) => {
+    state.allowRepeatGuesses = e.target.checked;
+    if (!state.allowRepeatGuesses) {
+      const seen = new Set();
+      state.draft = state.draft.map(c => (c === null || seen.has(c)) ? null : (seen.add(c), c));
+      state.selectedHole = nextEmptyHole(0);
+    }
+    state.previewActive = false;
+    recomputeState();
+    renderAll();
+  });
+  document.getElementById('btn-new-game').addEventListener('click', startNewGame);
+  document.getElementById('btn-undo-turn').addEventListener('click', undoTurn);
+  document.getElementById('btn-reveal-secret').addEventListener('click', () => { state.secretRevealed = !state.secretRevealed; renderBoard(); });
+  document.getElementById('btn-clear-row').addEventListener('click', () => { state.draft = [null,null,null,null,null]; state.selectedHole = 0; state.previewActive = false; renderBoard(); });
+  document.getElementById('btn-peek-move').addEventListener('click', () => { state.previewActive = !state.previewActive; renderBoard(); });
+  document.getElementById('btn-submit').addEventListener('click', submitGuess);
+  document.getElementById('btn-apply-coach').addEventListener('click', () => { if (state.recs) { state.draft = state.recs.maxEntropy.guess.slice(); state.selectedHole = null; state.previewActive = true; renderBoard(); } });
+  document.getElementById('btn-open-grade-guide').addEventListener('click', openGradeGuide);
+
+  document.querySelectorAll('[data-fb]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const which = btn.dataset.fb, d = Number(btn.dataset.d);
+      if (which === 'b') state.mirrorB = Math.max(0, Math.min(5, state.mirrorB + d));
+      else state.mirrorW = Math.max(0, Math.min(5, state.mirrorW + d));
+      if (state.mirrorB + state.mirrorW > 5) {
+        if (which === 'b') state.mirrorW = 5 - state.mirrorB;
+        else state.mirrorB = 5 - state.mirrorW;
+      }
+      renderBoard();
+    });
+  });
+
+  // Deduction Sheet controls
+  document.getElementById('btn-toggle-sheet').addEventListener('click', () => { state.sheetOpen = !state.sheetOpen; renderDeductionSheet(); });
+  document.querySelectorAll('.brush-btn').forEach(btn => {
+    btn.addEventListener('click', () => { state.sheetBrush = btn.dataset.brush; renderDeductionSheet(); });
+  });
+  document.getElementById('btn-sheet-undo').addEventListener('click', () => {
+    if (state.sheetUndo.length === 0) return;
+    state.sheetMarks = state.sheetUndo.pop();
+    renderDeductionSheet();
+  });
+  document.getElementById('btn-sheet-clear').addEventListener('click', () => {
+    state.sheetUndo.push(state.sheetMarks.map(r => r.slice()));
+    state.sheetMarks = Array.from({ length: 6 }, () => [0,0,0,0,0,0]);
+    document.getElementById('sheet-feedback').classList.add('hidden');
+    renderDeductionSheet();
+  });
+  document.getElementById('btn-sheet-check').addEventListener('click', () => {
+    const mar = state.marginals;
+    let mistakes = 0, correct = 0, missed = 0;
+    for (let c = 0; c < 6; c++) {
+      for (let j = 0; j < 6; j++) {
+        const mk = state.sheetMarks[c][j], p = mar[c][j];
+        if (mk === 1) { if (p === 0) correct++; else mistakes++; }
+        else if (mk === 2) { if (p > 0.9999) correct++; else mistakes++; }
+        else if (p === 0 || p > 0.9999) missed++;
+      }
+    }
+    const fb = document.getElementById('sheet-feedback');
+    fb.classList.remove('hidden');
+    if (mistakes === 0 && missed === 0) {
+      fb.className = 'rounded-lg p-2.5 text-xs border border-[var(--success)] bg-[var(--success)]/10 text-[var(--success)]';
+      fb.textContent = `Perfect! All ${correct} certain cells (0% & 100%) found with zero mistakes!`;
+    } else if (mistakes === 0) {
+      fb.className = 'rounded-lg p-2.5 text-xs border border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--foreground)]';
+      fb.textContent = `Zero mistakes (${correct} right)! You can deduce ${missed} more certain cell${missed === 1 ? '' : 's'} right now.`;
+    } else {
+      fb.className = 'rounded-lg p-2.5 text-xs border border-[var(--error)] bg-[var(--error)]/10 text-[var(--error)]';
+      fb.textContent = `Watch out: ${mistakes} over-deduction${mistakes === 1 ? '' : 's'} (marked × on a still-possible cell, or ✓ on an uncertain cell). ${correct} right, ${missed} certain cells still blank.`;
+    }
+  });
+  document.getElementById('btn-load-from-sheet').addEventListener('click', () => {
+    for (let j = 0; j < 5; j++) {
+      let found = null;
+      for (let r = 0; r < 6; r++) if (state.sheetMarks[r][j] === 2) found = r;
+      if (found !== null) {
+        if (!state.allowRepeatGuesses) {
+          for (let k = 0; k < 5; k++) if (state.draft[k] === found) state.draft[k] = null;
+        }
+        state.draft[j] = found;
+      }
+    }
+    state.selectedHole = nextEmptyHole(0);
+    state.previewActive = false;
+    renderBoard();
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => { state.activeTab = btn.dataset.tab; renderTabs(); }));
+  document.getElementById('hint-level').addEventListener('change', (e) => { state.hintLevel = e.target.value; renderAll(); });
+  document.getElementById('toggle-show-cands').addEventListener('change', (e) => { state.showCands = e.target.checked; renderEndgame(); });
+
+  // Science Guide modal controls
+  const guideModal = document.getElementById('guide-modal');
+  function openGuide(tabName = 'core') {
+    guideModal.classList.remove('hidden');
+    selectGuideTab(tabName);
+  }
+  function closeGuide() {
+    guideModal.classList.add('hidden');
+  }
+  function selectGuideTab(tabName) {
+    document.querySelectorAll('.gtab-btn').forEach(btn => {
+      const active = btn.dataset.gtab === tabName;
+      btn.className = `gtab-btn px-2.5 py-1.5 rounded-lg font-medium ${active ? 'tab-active' : 'text-[var(--muted-foreground)] hover:bg-[var(--secondary)]'}`;
+    });
+    ['core', 'turn2', 'corridor', 'repeats', 'grades', 'resources'].forEach(t => {
+      const el = document.getElementById(`gpanel-${t}`);
+      if (el) el.classList.toggle('hidden', t !== tabName);
+    });
+  }
+  document.getElementById('btn-open-guide').addEventListener('click', () => openGuide(state.allowRepeatGuesses ? 'repeats' : 'core'));
+  const resBtn = document.getElementById('btn-open-resources');
+  if (resBtn && resBtn.tagName === 'BUTTON') resBtn.addEventListener('click', () => openGuide('resources'));
+  document.getElementById('btn-close-guide').addEventListener('click', closeGuide);
+  guideModal.addEventListener('click', (e) => { if (e.target === guideModal) closeGuide(); });
+  document.querySelectorAll('.gtab-btn').forEach(btn => btn.addEventListener('click', () => selectGuideTab(btn.dataset.gtab)));
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !guideModal.classList.contains('hidden')) { closeGuide(); return; }
+    if (!guideModal.classList.contains('hidden')) return;
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    const k = e.key.toLowerCase();
+    if (k >= '1' && k <= '6') placeColor(Number(k) - 1);
+    else if (k === 'p') placeColor(0);
+    else if (k === 'y') placeColor(1);
+    else if (k === 'g') placeColor(2);
+    else if (k === 'r') placeColor(3);
+    else if (k === 't') placeColor(4);
+    else if (k === 'b') placeColor(5);
+    else if (k === 'backspace') {
+      for (let i = HOLES - 1; i >= 0; i--) if (state.draft[i] !== null) { state.draft[i] = null; state.selectedHole = i; state.previewActive = false; renderBoard(); break; }
+    } else if (k === 'enter') {
+      if (!document.getElementById('btn-submit').disabled) submitGuess();
+    }
+  });
+
+  // Standalone Dark / Light theme support (auto-detects phone theme + saves choice)
+  const savedTheme = (() => { try { return localStorage.getItem('mm_theme'); } catch (_) { return null; } })();
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  let currentTheme = savedTheme || (prefersDark ? 'dark' : 'light');
+  function applyTheme(t) {
+    currentTheme = t;
+    document.documentElement.setAttribute('data-theme', t);
+    const btn = document.getElementById('btn-theme');
+    if (btn) btn.textContent = t === 'dark' ? '☀️ Light' : '🌙 Dark';
+    const meta = document.getElementById('meta-theme-color');
+    if (meta) meta.setAttribute('content', t === 'dark' ? '#09090b' : '#f4f4f5');
+    try { localStorage.setItem('mm_theme', t); } catch (_) {}
+  }
+  document.getElementById('btn-theme').addEventListener('click', () => applyTheme(currentTheme === 'dark' ? 'light' : 'dark'));
+  applyTheme(currentTheme);
+
+  startNewGame();
+})();
+</script>
+</body>
+</html>
