@@ -1283,7 +1283,7 @@
       grid.innerHTML = `<div class="col-span-full text-xs text-[var(--muted-foreground)] p-3 rounded-lg border border-[var(--border)] bg-[var(--background)]">Game over (or the pins need Undo). Start a New Game to see suggestions.</div>`;
     } else {
       const cards = [
-        { title: 'Most information', sci: 'max entropy', sub: state.repeatSecret ? 'Wins fastest on average' : 'Wins fastest on average (4.80 turns)', ev: state.recs.maxEntropy, badge: `${state.recs.maxEntropy.entropy.toFixed(2)} bits` },
+        { title: 'Most information', sci: 'max entropy', sub: state.repeatSecret ? 'Wins fastest on average (4.77 turns)' : 'Wins fastest on average (4.80 turns)', ev: state.recs.maxEntropy, badge: `${state.recs.maxEntropy.entropy.toFixed(2)} bits` },
         { title: 'Safest worst case', sci: 'minimax', sub: 'Keeps the biggest pile as small as possible', ev: state.recs.minimax, badge: `biggest pile ${state.recs.minimax.maxBucket}` },
         { title: 'Could be the secret', sci: '', sub: 'Fits every answer so far — can win now', ev: state.recs.consistentBest, badge: state.recs.consistentBest ? `${state.recs.consistentBest.entropy.toFixed(2)} bits` : '—' },
         { title: 'Most different replies', sci: 'most parts', sub: 'The most different answers possible', ev: state.recs.mostParts, badge: `${state.recs.mostParts.parts} answers` },

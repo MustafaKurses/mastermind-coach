@@ -140,19 +140,19 @@
 
     <section id="sci-bench" class="lesson">
       <h3>How good is each strategy?</h3>
-      <p>Each coach strategy played against all 720 no-repeat secrets, starting with <code>P Y G R T</code>:</p>
+      <p>Each coach card played exactly as the game plays it, against every secret: all 720 without repeats, all 7,776 with repeats.</p>
       <div class="table-box">
         <table>
-          <thead><tr><th>Strategy (coach card)</th><th>Average turns</th><th>Worst case</th></tr></thead>
+          <thead><tr><th>Coach card</th><th>No repeats: average (worst)</th><th>Secret can repeat: average (worst)</th></tr></thead>
           <tbody>
-            <tr><td><strong>Most information</strong> (max entropy)</td><td><strong>4.80</strong></td><td>6</td></tr>
-            <tr><td>Safest worst case (minimax)</td><td>4.85</td><td>6</td></tr>
-            <tr><td>Most different replies (most parts)</td><td>5.07</td><td>6</td></tr>
-            <tr><td>Could be the secret (never a test guess)</td><td>4.81</td><td>8</td></tr>
+            <tr><td><strong>Most information</strong> (max entropy)</td><td><strong>4.80</strong> (6)</td><td><strong>4.77</strong> (7)</td></tr>
+            <tr><td>Safest worst case (minimax)</td><td>4.85 (6)</td><td>4.84 (<strong>6</strong>)</td></tr>
+            <tr><td>Most different replies (most parts)</td><td>5.07 (6)</td><td>4.98 (7)</td></tr>
+            <tr><td>Could be the secret (never a test guess)</td><td>4.81 (8)</td><td>4.80 (7)</td></tr>
           </tbody>
         </table>
       </div>
-      <p>Refusing test guesses costs little on average but can cost 2 extra turns in the worst case — the one-by-one trap. More papers, talks and videos: <a href="resources.html">Resources</a>.</p>
+      <p>Most information is fastest on average in both games; Safest worst case is the only one that never needs a 7th turn with repeats. Refusing test guesses costs little on average but up to 2 extra turns without repeats — the one-by-one trap. (Most different replies breaks ties by more bits; preferring a guess that could be the secret instead gives 4.80 (7) without repeats.) More papers, talks and videos: <a href="resources.html">Resources</a>.</p>
     </section>
 
     <footer>
