@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#09090b" id="meta-theme-color" />
+  <title>Mastermind Theory — The Science Behind the Game</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2318181b'/><circle cx='18' cy='22' r='8' fill='%23ec4899'/><circle cx='46' cy='22' r='8' fill='%23facc15'/><circle cx='18' cy='44' r='8' fill='%2322c55e'/><circle cx='46' cy='44' r='8' fill='%2314b8a6'/></svg>" />
+  <style>
+    :root, [data-theme="light"] {
+      --background: #f4f4f5; --card: #ffffff; --border: #d4d4d8;
+      --foreground: #18181b; --muted-foreground: #52525b; --primary: #2563eb; --primary-foreground: #ffffff;
+      --secondary: #e4e4e7; --link: #2563eb; --success: #16a34a; --warning: #d97706; --error: #dc2626;
+    }
+    [data-theme="dark"] {
+      --background: #09090b; --card: #18181b; --border: #3f3f46;
+      --foreground: #f4f4f5; --muted-foreground: #a1a1aa; --primary: #3b82f6; --primary-foreground: #ffffff;
+      --secondary: #27272a; --link: #60a5fa; --success: #22c55e; --warning: #f59e0b; --error: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--background); color: var(--foreground); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif; -webkit-font-smoothing: antialiased; }
+    a { color: var(--link); }
+    .wrap { max-width: 46rem; margin: 0 auto; padding: 0 0.75rem; }
+
+    /* Header and contents bar */
+    .top { margin-top: 0.75rem; background: var(--card); border: 1px solid var(--border); border-radius: 0.9rem; padding: 0.9rem 1rem; display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; }
+    .top h1 { font-size: 1.15rem; margin: 0; letter-spacing: -0.01em; }
+    .top p { font-size: 0.8rem; color: var(--muted-foreground); margin: 0.25rem 0 0; }
+    .top-actions { display: flex; gap: 0.5rem; }
+    .btn { font: inherit; font-size: 0.78rem; font-weight: 600; padding: 0.4rem 0.7rem; border-radius: 0.55rem; border: 1px solid var(--border); background: var(--background); color: var(--foreground); cursor: pointer; text-decoration: none; }
+    .btn-primary { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+    .toc { position: sticky; top: 0; z-index: 20; margin-top: 0.75rem; background: color-mix(in srgb, var(--background) 94%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--border); }
+    .toc .wrap { display: flex; align-items: stretch; gap: 0.5rem; padding-top: 0.5rem; padding-bottom: 0.5rem; overflow-x: auto; white-space: nowrap; }
+    .tag { font-size: 0.7rem; font-weight: 600; color: var(--muted-foreground); border: 1px solid var(--border); border-radius: 999px; padding: 0.05rem 0.45rem; margin-left: 0.3rem; vertical-align: 0.15em; white-space: nowrap; }
+    main.wrap { padding-top: 1rem; padding-bottom: 1rem; }
+    main > * + * { margin-top: 1.1rem; }
+
+    /* Lessons */
+    .lesson { background: var(--card); border: 1px solid var(--border); border-radius: 0.9rem; padding: 1rem 1.05rem; scroll-margin-top: 5rem; }
+    .lesson > * { margin: 0; }
+    .lesson > * + * { margin-top: 0.85rem; }
+    .lesson h3 { font-size: 1.08rem; line-height: 1.35; }
+    .lesson h3 .num { color: var(--primary); margin-right: 0.35rem; }
+    .lesson h4 { font-size: 0.95rem; }
+    .lesson p, .lesson li { font-size: 0.95rem; line-height: 1.65; }
+    .lesson ul, .lesson ol { padding-left: 1.3rem; }
+    .lesson li + li { margin-top: 0.3rem; }
+    .lesson code, .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; font-size: 0.92em; white-space: nowrap; }
+    .side { border: 1px dashed var(--border); border-radius: 0.7rem; padding: 0.6rem 0.8rem; font-size: 0.86rem; line-height: 1.6; color: var(--muted-foreground); }
+    .table-box { overflow-x: auto; }
+    .lesson table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    .lesson th, .lesson td { padding: 0.4rem 0.45rem; border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent); text-align: left; vertical-align: top; line-height: 1.45; }
+    .lesson th { color: var(--muted-foreground); font-weight: 600; }
+    footer { text-align: center; font-size: 0.8rem; color: var(--muted-foreground); padding: 1.5rem 0 2rem; line-height: 1.6; }
+
+    /* Figures */
+    .pegs { display: inline-flex; gap: 0.35rem; }
+    .code-pegs { display: inline-flex; gap: 2px; vertical-align: -0.35em; white-space: nowrap; }
+    .peg-inline { display: inline-flex; align-items: center; justify-content: center; width: 1.6em; height: 1.6em; border-radius: 999px; border: 1.5px solid; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 0.8em; font-weight: 800;
+      box-shadow: inset -1px -2px 3px rgba(0,0,0,.3), inset 1px 1px 2px rgba(255,255,255,.4); }
+
+    /* Phones: label above the pegs, slightly smaller pegs and cells so nothing is cut off */
+    @media (max-width: 480px) {
+      .wrap { padding: 0 0.6rem; }
+      .lesson { padding: 0.85rem 0.8rem; }
+      .pegs { gap: 0.28rem; }
+      .lesson table { font-size: 0.8rem; }
+      .lesson th, .lesson td { padding: 0.35rem 0.25rem; }
+    }
+  
+    .toc-chip { display: inline-flex; align-items: center; padding: 0.4rem 0.7rem; border-radius: 0.55rem; border: 1px solid var(--border); background: var(--card); color: var(--foreground); font-size: 0.8rem; font-weight: 600; text-decoration: none; flex-shrink: 0; }
+    .toc-chip:hover { border-color: var(--primary); color: var(--primary); }
+  </style>
+</head>
+<body>
+
+  <div class="wrap">
+    <header class="top">
+      <div>
+        <h1>🔬 Theory: the science behind Mastermind</h1>
+        <p>Short notes on the ideas the lessons and the coach use. New to the game? Start with the <a href="learn.html">lessons</a>.</p>
+      </div>
+      <div class="top-actions">
+        <button id="btn-theme" class="btn">🌙 Dark</button>
+        <a href="index.html" class="btn btn-primary">← Back to Game</a>
+      </div>
+    </header>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <div class="wrap"><a class="toc-chip" href="#sci-count">Counting</a><a class="toc-chip" href="#sci-info">Bits</a><a class="toc-chip" href="#sci-bayes">Odds</a><a class="toc-chip" href="#sci-minimax">Worst case</a><a class="toc-chip" href="#sci-codes">Barcodes</a><a class="toc-chip" href="#sci-logic">Logic</a><a class="toc-chip" href="#sci-bench">Benchmarks</a></div>
+  </nav>
+
+  <main class="wrap">
+    <section id="sci-count" class="lesson">
+      <h3>Counting the secrets <span class="tag">combinatorics</span></h3>
+      <p>No repeats: 6 × 5 × 4 × 3 × 2 = <strong data-claim="count norep |">720</strong> secrets. With the OUT spot, a secret is just the 6 colors placed in 6 spots, one each — the same 6! = 720 orderings. With repeats every hole has 6 choices: 6⁵ = <strong data-claim="count rep |">7,776</strong>.</p>
+      <p><strong>Symmetry:</strong> renaming colors or reordering holes changes nothing before the first clue, so every 5-different-color first guess is equally good. With repeats, only the pattern (like 2 + 2 + 1) matters.</p>
+    </section>
+
+    <section id="sci-info" class="lesson">
+      <h3>Bits and information <span class="tag">information theory · Shannon</span></h3>
+      <p>One bit halves the possibilities, so <em>n</em> secrets hold log₂ <em>n</em> bits. 720 secrets = <strong data-claim="info norep |">9.49</strong> bits = 2.58 bits for which color is OUT (log₂ 6) + 6.91 bits for the order of the other five (log₂ 120).</p>
+      <p>A guess's <strong>entropy</strong> is the bits it gives on average: H = −Σ p · log₂ p over its possible answers, where p is each answer's share of the secrets. It is largest when the answers are equally likely. A no-repeat guess has at most 10 answers, so it can never give more than log₂ 10 = 3.32 bits; <code>P Y G R T</code> gives <strong data-claim="bits norep | | P Y G R T">2.36</strong>.</p>
+      <p>In the game: <em>Most information</em>, the grades, and the <em>How guesses split</em> tab.</p>
+    </section>
+
+    <section id="sci-bayes" class="lesson">
+      <h3>Odds per hole <span class="tag">Bayesian probability</span></h3>
+      <p>Every secret starts equally likely. Each answer removes the secrets that would have answered differently; the rest stay equally likely. So the chance of "Pink in H1" is simply the share of remaining secrets with Pink in H1.</p>
+      <p>In the no-repeat game every row and every column of these odds adds up to 100% (a <em>doubly stochastic</em> matrix) — the math behind the grid's Sudoku rule. After <code>P Y G R T</code> → <code>2B 2W</code>:</p>
+      <ul>
+        <li>each peg in the hole where you played it: <strong data-claim="odds norep | P Y G R T = 2B 2W | P H1">40%</strong>; in any other hole: <strong data-claim="odds norep | P Y G R T = 2B 2W | P H2">10%</strong>; OUT: <strong data-claim="odds norep | P Y G R T = 2B 2W | P OUT">20%</strong>;</li>
+        <li>Dark Blue: <strong data-claim="odds norep | P Y G R T = 2B 2W | B H1">20%</strong> in each hole, <strong data-claim="odds norep | P Y G R T = 2B 2W | B OUT">0%</strong> OUT.</li>
+      </ul>
+      <p>So keeping two pegs and moving the rest (the shift rule) plays the 40% cells. In the game: the <em>Odds per hole</em> tab.</p>
+    </section>
+
+    <section id="sci-minimax" class="lesson">
+      <h3>The worst case <span class="tag">game theory · minimax</span></h3>
+      <p>Imagine the codemaker could switch to whichever secret leaves you the biggest pile. The safest guess is the one whose <strong>biggest pile is smallest</strong> (minimax). Donald Knuth used this in 1976 to show the classic 4-hole, 6-color game can always be won in 5 guesses. For <code>P Y G R T</code> the biggest pile is <strong data-claim="count norep | P Y G R T = 0B 4W">265</strong>.</p>
+      <p>In the game: <em>Safest worst case</em>. <em>Most different replies</em> is a cheaper rule of thumb: pick the guess with the most possible answers.</p>
+    </section>
+
+    <section id="sci-codes" class="lesson">
+      <h3>Test guesses as barcodes <span class="tag">coding theory</span></h3>
+      <p>Near the end, think of the pins each suspect would give as its <strong>barcode</strong>. A good guess gives the suspects as many different barcodes as possible, even if the guess itself can't win — a test guess (<a href="learn.html#p1-7">lesson 7</a>). Knuth's strategy uses such "impossible" guesses; studies of human players find people rarely do.</p>
+    </section>
+
+    <section id="sci-logic" class="lesson">
+      <h3>Comparing turns <span class="tag">logic</span></h3>
+      <p>Change little between two guesses and compare the pins, like a controlled experiment:</p>
+      <ul>
+        <li><strong>Swap the color in your hand.</strong> Turn 1 left out Dark Blue with total 4 (so it is IN). Turn 2 plays Dark Blue and leaves out Pink: total 5 → Pink is OUT; total 4 → Pink is IN too.</li>
+        <li><strong>Swap two pegs, keep the rest.</strong> Blacks +2 → both are right now. Blacks −2 → both were right before.</li>
+        <li><strong>Keep a peg, get 0 blacks.</strong> That peg is wrong there — so it can't have been an earlier turn's black in that hole either (<a href="learn.html#p1-8">lesson 8</a>'s ★ step).</li>
+      </ul>
+    </section>
+
+    <section id="sci-bench" class="lesson">
+      <h3>How good is each strategy?</h3>
+      <p>Each coach strategy played against all 720 no-repeat secrets, starting with <code>P Y G R T</code>:</p>
+      <div class="table-box">
+        <table>
+          <thead><tr><th>Strategy (coach card)</th><th>Average turns</th><th>Worst case</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Most information</strong> (max entropy)</td><td><strong>4.80</strong></td><td>6</td></tr>
+            <tr><td>Safest worst case (minimax)</td><td>4.85</td><td>6</td></tr>
+            <tr><td>Most different replies (most parts)</td><td>5.07</td><td>6</td></tr>
+            <tr><td>Could be the secret (never a test guess)</td><td>4.81</td><td>8</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Refusing test guesses costs little on average but can cost 2 extra turns in the worst case — the one-by-one trap. More papers, talks and videos: <a href="resources.html">Resources</a>.</p>
+    </section>
+
+    <footer>
+      Spotted a mistake, a logic bug, or have feedback on the theory? Email
+      <a href="mailto:kabaca.xyz@gmail.com"><strong>kabaca.xyz@gmail.com</strong></a>
+    </footer>
+  </main>
+
+<script>
+(() => {
+  const COLORS = {
+    P: { name: 'Pink',      hex: '#ec4899', text: '#ffffff', border: '#be185d' },
+    Y: { name: 'Yellow',    hex: '#facc15', text: '#18181b', border: '#ca8a04' },
+    G: { name: 'Green',     hex: '#22c55e', text: '#052e16', border: '#15803d' },
+    R: { name: 'Red',       hex: '#ef4444', text: '#ffffff', border: '#b91c1c' },
+    T: { name: 'Turquoise', hex: '#14b8a6', text: '#042f2e', border: '#0f766e' },
+    B: { name: 'Dark Blue', hex: '#1d4ed8', text: '#ffffff', border: '#1e3a8a' },
+  };
+  // Codes written in the text (P Y G R T …) become small colored pegs, so text and pictures match.
+  function colorCodes() {
+    document.querySelectorAll('code, .code').forEach(el => {
+      const t = el.textContent.trim();
+      if (!/^[PYGRTB](\s+[PYGRTB]){3,5}$/.test(t)) return;
+      el.classList.add('code-pegs');
+      el.innerHTML = t.split(/\s+/).map(l => {
+        const c = COLORS[l];
+        return `<span class="peg-inline" style="background:${c.hex};color:${c.text};border-color:${c.border}" title="${c.name}">${l}</span>`;
+      }).join('');
+    });
+  }
+
+  colorCodes();
+
+  // Theme shared with the game page
+  const saved = (() => { try { return localStorage.getItem('mm_theme'); } catch (_) { return null; } })();
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  let theme = saved || (prefersDark ? 'dark' : 'light');
+  function applyTheme(t) {
+    theme = t;
+    document.documentElement.setAttribute('data-theme', t);
+    document.getElementById('btn-theme').textContent = t === 'dark' ? '☀️ Light' : '🌙 Dark';
+    document.getElementById('meta-theme-color').setAttribute('content', t === 'dark' ? '#09090b' : '#f4f4f5');
+    try { localStorage.setItem('mm_theme', t); } catch (_) {}
+  }
+  document.getElementById('btn-theme').addEventListener('click', () => applyTheme(theme === 'dark' ? 'light' : 'dark'));
+  applyTheme(theme);
+})();
+</script>
+</body>
+</html>
